@@ -4,6 +4,7 @@ import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query'
 import { getAdminOrganization, setOrganizationStatus } from '../../api/admin'
 import { useToast } from '../../components/Toast'
 import { PlanSelect, usePlanChange } from './plan'
+import PlanTermsCard from './PlanTermsCard'
 import {
   C, TD, TH, PageHeader, Card, Row, Badge, StyleBadge, Loading, ErrorBox, Table, ActivityList, ReasonModal, GhostBtn, RowLink, Unavailable,
   ORG_STATUS_STYLE, ROLE_LABEL, MEMBERSHIP_STATUS, PROJECT_STATUS, QUOTE_STATUS, fmtDate, fmtDateTime, fmtAgo, fmtNum, fmtMoney, apiError,
@@ -67,6 +68,8 @@ export default function AdminOrganizationDetail() {
             <Row label="Ubicación" value={[org.city, org.province].filter(Boolean).join(', ') || '—'} />
             <Row label="Moneda por defecto" value={org.defaultCurrency} last />
           </Card>
+          <div style={{ height: 16 }} />
+          <PlanTermsCard org={org} />
         </div>
         <div className="md:col-span-3">
           <Card title="Volumen de datos" action={<Link to={`/admin/explorer?entity=Quote&orgId=${org.id}`} style={{ fontSize: 11.5, color: C.arena }}>Abrir en el explorador</Link>}>

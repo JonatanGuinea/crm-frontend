@@ -1,5 +1,10 @@
 # CHANGELOG — crm-frontend
 
+## 2026-12-08 — Plan DanteUP editable en el panel Sistema
+
+- Detalle de empresa (`/admin/organizations/:id`): tarjeta **Plan DanteUP** (`PlanTermsCard.jsx`) con plan, precio, usuarios, prueba gratis y nota interna. Botón **Editar**: fecha de fin de prueba (+30/+60/+90 días o Quitar), precio especial, usuarios incluidos, nota interna y motivo.
+- «Mi plan»: muestra el precio acordado («Precio acordado para tu empresa.») y «Sin cargo» si el total es 0.
+
 ## 2026-12-08 — Prueba gratis en «Mi plan»
 
 - Si la empresa tiene prueba vigente: etiqueta «Prueba gratis», recuadro «Quedan N días de prueba gratis» con la fecha de fin, y el precio aclara «al terminar la prueba». Si terminó, una línea con la fecha.

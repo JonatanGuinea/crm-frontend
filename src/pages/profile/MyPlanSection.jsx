@@ -72,9 +72,10 @@ export default function MyPlanSection({ SectionHead }) {
         )}
 
         <div style={{ display: 'flex', alignItems: 'baseline', gap: 6, margin: '16px 0 4px' }}>
-          <span style={{ fontSize: 26, fontWeight: 700, fontFamily: CIFRAS, color: C.crema, letterSpacing: '-0.02em' }}>{money(usage.monthlyTotal, plan.currency)}</span>
-          <span style={{ fontSize: 12, color: C.piedra }}>{inTrial ? 'por mes, al terminar la prueba' : 'por mes'}</span>
+          <span style={{ fontSize: 26, fontWeight: 700, fontFamily: CIFRAS, color: C.crema, letterSpacing: '-0.02em' }}>{usage.monthlyTotal === 0 ? 'Sin cargo' : money(usage.monthlyTotal, plan.currency)}</span>
+          <span style={{ fontSize: 12, color: C.piedra }}>{usage.monthlyTotal === 0 ? '' : inTrial ? 'por mes, al terminar la prueba' : 'por mes'}</span>
         </div>
+        {plan.customPrice && plan.monthlyPrice > 0 && <p style={{ fontSize: 11.5, color: C.arena, margin: '0 0 2px' }}>Precio acordado para tu empresa.</p>}
         {over && (
           <p style={{ fontSize: 11.5, color: C.arena, margin: 0 }}>
             {money(plan.monthlyPrice, plan.currency)} del plan + {usage.extraUsers} usuario{usage.extraUsers !== 1 ? 's' : ''} adicional{usage.extraUsers !== 1 ? 'es' : ''} ({money(usage.extraCost, plan.currency)})
