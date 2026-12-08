@@ -1,5 +1,10 @@
 # CHANGELOG — crm-frontend
 
+## 2026-12-08 — Sección «Mi plan» en Mi perfil
+
+- `MyPlanSection.jsx`: plan contratado, precio mensual (con usuarios adicionales si corresponde), barra de usuarios incluidos, qué incluye, cobro, soporte y notas de la beta.
+- Visible para dueño y administradores; los colaboradores no la ven. Solo el dueño tiene «Pedir un cambio de plan» (correo o WhatsApp de soporte).
+
 ## 2026-12-08 — Membresías: columna «Pago del mes»
 
 - Nueva columna (y bloque en las tarjetas de celular) con el estado del cobro del mes: Pagado (con fecha), Pendiente (vence el…) o Atrasado (venció el…). Si quedó un mes anterior sin pagar, se muestra debajo con su propio botón.

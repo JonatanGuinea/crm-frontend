@@ -5,6 +5,7 @@ import { getProfile, updateProfile, changePassword, uploadAvatar } from '../../a
 import { useAuth } from '../../context/AuthContext'
 import { useToast } from '../../components/Toast'
 import { imgUrl } from '../../utils/imgUrl.js'
+import MyPlanSection from './MyPlanSection'
 
 const C = { bg: '#0B0B0C', s1: '#141415', s2: '#1E1E20', s3: '#26262A', linea: '#2C2C2F', crema: '#F2EDE3', arena: '#B9B4AA', piedra: '#8C877E', ok: '#7DBE93', warn: '#E2B663', err: '#E58373', info: '#8EB1DE' }
 
@@ -91,7 +92,8 @@ export default function ProfilePage() {
   const qc           = useQueryClient()
   const toast        = useToast()
   const fileInputRef = useRef(null)
-  const { logout }   = useAuth()
+  const { logout, user } = useAuth()
+  const canSeePlan = user?.role === 'owner' || user?.role === 'admin' // colaboradores no ven «Mi plan»
   const navigate     = useNavigate()
 
   const [nameForm,        setNameForm]        = useState({ name: '', phone: '' })
@@ -271,6 +273,13 @@ export default function ProfilePage() {
               </form>
             )}
           </section>
+
+          {canSeePlan && (
+            <>
+              <div style={{ borderTop: `1px solid ${C.linea}`, marginBottom: 28 }} />
+              <MyPlanSection SectionHead={SectionHead} />
+            </>
+          )}
 
           <div style={{ borderTop: `1px solid ${C.linea}`, marginBottom: 24 }} />
 
