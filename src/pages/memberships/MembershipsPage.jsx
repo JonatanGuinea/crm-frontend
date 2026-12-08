@@ -5,7 +5,7 @@ import { useAuth } from '../../context/AuthContext'
 import { useToast } from '../../components/Toast'
 import { useConfirm } from '../../components/ConfirmDialog'
 import { getMemberships, deleteMembership } from '../../api/memberships'
-import { getCashAccounts } from '../../api/finances'
+import { getCashAccounts, confirmCashMovement } from '../../api/finances'
 import { getOrganizations } from '../../api/organizations'
 import { MembresiaIcon, MasIcon } from '../../components/DuIcons'
 import { fmt } from '../../utils/fmt'
@@ -54,6 +54,55 @@ function OverdueBadge({ count }) {
   )
 }
 
+const PAY_STATE = {
+  paid:    { label: 'Pagado',    bg: 'rgba(125,190,147,0.12)', color: C.ok },
+  pending: { label: 'Pendiente', bg: 'rgba(226,182,99,0.12)',  color: C.warn },
+  overdue: { label: 'Atrasado',  bg: 'rgba(229,131,115,0.12)', color: C.err },
+}
+const fmtShort = (d) => new Date(d).toLocaleDateString('es-AR', { day: 'numeric', month: 'short', timeZone: 'UTC' })
+const fmtPeriod = (p) => {
+  const t = new Date(`${p}-15T12:00:00Z`).toLocaleDateString('es-AR', { month: 'long', timeZone: 'UTC' })
+  return t[0].toUpperCase() + t.slice(1)
+}
+
+function ConfirmPayBtn({ onClick, busy, label = 'Confirmar' }) {
+  return (
+    <button onClick={onClick} disabled={busy}
+      style={{ display: 'inline-flex', alignItems: 'center', padding: '3px 9px', borderRadius: '0 6px 6px 0', background: C.crema, color: C.bg, fontSize: 11, fontWeight: 600, border: 'none', cursor: busy ? 'wait' : 'pointer', opacity: busy ? 0.6 : 1, whiteSpace: 'nowrap' }}>
+      {busy ? 'Confirmando…' : label}
+    </button>
+  )
+}
+
+// Estado del cobro del mes en curso + acceso directo para confirmarlo (y el atrasado más viejo, si hay)
+function MonthPayment({ m, onConfirm, busyId }) {
+  const c = m.currentCharge
+  const s = c && PAY_STATE[c.state]
+  return (
+    <div style={{ display: 'flex', flexDirection: 'column', gap: 6, alignItems: 'flex-start' }}>
+      {c ? (
+        <div style={{ display: 'flex', alignItems: 'center', gap: 8, flexWrap: 'wrap' }}>
+          <span style={{ display: 'inline-flex', padding: '2px 8px', borderRadius: '0 6px 6px 0', fontSize: 10.5, fontWeight: 600, background: s.bg, color: s.color, whiteSpace: 'nowrap' }}>{s.label}</span>
+          <span style={{ fontSize: 11, color: C.piedra, whiteSpace: 'nowrap' }}>
+            {c.state === 'paid' ? `el ${fmtShort(c.date)}` : c.state === 'overdue' ? `venció el ${fmtShort(c.date)}` : `vence el ${fmtShort(c.date)}`}
+          </span>
+          {c.state !== 'paid' && <ConfirmPayBtn busy={busyId === c.id} onClick={() => onConfirm(m, c)} />}
+        </div>
+      ) : (
+        <span style={{ fontSize: 11.5, color: C.piedra }}>{m.status === 'active' ? 'Sin cobro este mes' : '—'}</span>
+      )}
+      {m.oldestOverdue && (
+        <div style={{ display: 'flex', alignItems: 'center', gap: 8, flexWrap: 'wrap' }}>
+          <span style={{ fontSize: 11, color: C.err, whiteSpace: 'nowrap' }}>
+            {fmtPeriod(m.oldestOverdue.period)} sin pagar{m.oldestOverdue.count > 1 ? ` (+${m.oldestOverdue.count - 1} más)` : ''}
+          </span>
+          <ConfirmPayBtn busy={busyId === m.oldestOverdue.id} onClick={() => onConfirm(m, m.oldestOverdue)} label={`Confirmar ${fmtPeriod(m.oldestOverdue.period).toLowerCase()}`} />
+        </div>
+      )}
+    </div>
+  )
+}
+
 function KpiCard({ label, value, sub, valueColor = C.crema, loading }) {
   return (
     <div className="p-3 md:p-5" style={{ ...card, display: 'flex', flexDirection: 'column', gap: 8, minWidth: 0 }}>
@@ -74,6 +123,7 @@ export default function MembershipsPage() {
   const { user } = useAuth()
   const [status, setStatus] = useState('')
   const [modal,  setModal]  = useState(null) // null | 'new' | membership
+  const [busyId, setBusyId] = useState(null)  // cobro que se está confirmando
 
   const { data, isLoading } = useQuery({
     queryKey: ['memberships', status],
@@ -98,6 +148,23 @@ export default function MembershipsPage() {
   function invalidate() {
     qc.invalidateQueries({ queryKey: ['memberships'] })
     qc.invalidateQueries({ queryKey: ['finances-dashboard'] })
+    qc.invalidateQueries({ queryKey: ['cash-movements'] })
+  }
+
+  // Confirma el cobro (mismo endpoint que Finanzas): pasa a cobrado, suma al saldo y deja de estar pendiente
+  async function handleConfirmPayment(m, charge) {
+    const ok = await confirm(`¿Confirmar el pago de ${fmtPeriod(charge.period).toLowerCase()} de ${m.client?.name} (${fmt(charge.amount, currency)})? Se registra como cobrado hoy en ${m.account?.name ?? 'su cuenta'}.`, { confirmLabel: 'Confirmar pago', danger: false })
+    if (!ok) return
+    setBusyId(charge.id)
+    try {
+      await confirmCashMovement(charge.id)
+      toast('Pago confirmado', 'success')
+      invalidate()
+    } catch (err) {
+      toast(err.response?.data?.error || 'Error al confirmar el pago', 'error')
+    } finally {
+      setBusyId(null)
+    }
   }
 
   async function handleDelete(m) {
@@ -182,6 +249,10 @@ export default function MembershipsPage() {
                       {m.status === 'active' && m.nextChargeDate ? `Próximo cobro: ${fmtDate(m.nextChargeDate)}` : `Día ${m.billingDay} de cada mes`}
                     </span>
                   </div>
+                  <div style={{ marginBottom: 10 }}>
+                    <p style={{ fontSize: 10, fontWeight: 600, textTransform: 'uppercase', letterSpacing: '0.08em', color: C.piedra, marginBottom: 5 }}>Pago del mes</p>
+                    <MonthPayment m={m} onConfirm={handleConfirmPayment} busyId={busyId} />
+                  </div>
                   <div style={{ display: 'flex', gap: 8, paddingTop: 10, borderTop: `1px solid ${C.linea}` }}>
                     <button onClick={() => setModal(m)}
                       style={{ flex: 1, padding: '6px 0', fontSize: 12, borderRadius: '0 7px 7px 0', border: 'none', background: C.linea, color: C.crema, cursor: 'pointer' }}>
@@ -201,7 +272,7 @@ export default function MembershipsPage() {
               <table style={{ width: '100%', borderCollapse: 'collapse', fontSize: 13 }}>
                 <thead>
                   <tr>
-                    {['Cliente', 'Membresía', 'Monto', 'Próximo cobro', 'Estado', ''].map(h => (
+                    {['Cliente', 'Membresía', 'Monto', 'Pago del mes', 'Próximo cobro', 'Estado', ''].map(h => (
                       <th key={h} style={{ background: C.linea, color: C.crema, fontSize: 11, fontWeight: 700, textTransform: 'uppercase', letterSpacing: '0.06em', padding: '12px 14px', textAlign: 'left', whiteSpace: 'nowrap' }}>{h}</th>
                     ))}
                   </tr>
@@ -219,6 +290,7 @@ export default function MembershipsPage() {
                         <p style={{ fontSize: 11, color: C.piedra, marginTop: 2 }}>Día {m.billingDay} · {m.account?.name}</p>
                       </td>
                       <td style={{ ...tdStyle, fontFamily: CIFRAS, fontWeight: 600, color: C.crema, whiteSpace: 'nowrap' }}>{fmt(m.amount, currency)}</td>
+                      <td style={tdStyle}><MonthPayment m={m} onConfirm={handleConfirmPayment} busyId={busyId} /></td>
                       <td style={{ ...tdStyle, whiteSpace: 'nowrap' }}>{m.status === 'active' ? fmtDate(m.nextChargeDate) : '—'}</td>
                       <td style={tdStyle}>
                         <div style={{ display: 'flex', alignItems: 'center', gap: 6 }}>

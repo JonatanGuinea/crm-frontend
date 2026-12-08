@@ -1,5 +1,10 @@
 # CHANGELOG — crm-frontend
 
+## 2026-12-08 — Membresías: columna «Pago del mes»
+
+- Nueva columna (y bloque en las tarjetas de celular) con el estado del cobro del mes: Pagado (con fecha), Pendiente (vence el…) o Atrasado (venció el…). Si quedó un mes anterior sin pagar, se muestra debajo con su propio botón.
+- Botón **Confirmar** con diálogo «Confirmar pago»: usa `POST /cash-movements/:id/confirm` (igual que Finanzas), así el cobro suma al saldo y deja de estar pendiente. Refresca membresías, dashboard de Finanzas y movimientos.
+
 ## 2026-12-08 — Correos (panel Sistema)
 
 **Cambio:** sección nueva **Infraestructura → Correos** (`/admin/mail`, `AdminMail.jsx`): enviados hoy y en el mes, cuántos quedan del límite (barra verde, amarilla desde 70 %, roja desde 90 %), desglose por tipo, fallidos, gráfico de los últimos 30 días y tabla por mes. Si no hay límite cargado en el backend, lo avisa.
