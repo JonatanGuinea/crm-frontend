@@ -1,5 +1,9 @@
 # CHANGELOG — crm-frontend
 
+## 2026-12-08 — Correos (panel Sistema)
+
+**Cambio:** sección nueva **Infraestructura → Correos** (`/admin/mail`, `AdminMail.jsx`): enviados hoy y en el mes, cuántos quedan del límite (barra verde, amarilla desde 70 %, roja desde 90 %), desglose por tipo, fallidos, gráfico de los últimos 30 días y tabla por mes. Si no hay límite cargado en el backend, lo avisa.
+
 ## 2026-11-17 — Consola de super administración (panel Sistema)
 
 **Cambio:** `/admin` pasa a ser una consola con layout propio (`AdminLayout`) y navegación por categorías: columna lateral en desktop y pestañas con scroll en mobile.

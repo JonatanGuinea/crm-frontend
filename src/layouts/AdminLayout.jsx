@@ -9,7 +9,7 @@ const SECTIONS = [
   { title: 'Gestión', items: [{ to: '/admin/organizations', label: 'Empresas' }, { to: '/admin/users', label: 'Usuarios' }] },
   { title: 'Datos', items: [{ to: '/admin/explorer', label: 'Explorador' }, { to: '/admin/finances', label: 'Finanzas' }] },
   { title: 'Seguridad', items: [{ to: '/admin/audit', label: 'Auditoría' }] },
-  { title: 'Infraestructura', items: [{ to: '/admin/infra', label: 'Base de datos' }, { to: '/admin/backups', label: 'Backups' }] },
+  { title: 'Infraestructura', items: [{ to: '/admin/infra', label: 'Base de datos' }, { to: '/admin/backups', label: 'Backups' }, { to: '/admin/mail', label: 'Correos' }] },
 ]
 
 function DbSvg({ style }) {

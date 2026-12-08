@@ -54,6 +54,7 @@ import AdminFinance from './pages/admin/AdminFinance'
 import AdminAudit from './pages/admin/AdminAudit'
 import AdminInfra from './pages/admin/AdminInfra'
 import AdminBackups from './pages/admin/AdminBackups'
+import AdminMail from './pages/admin/AdminMail'
 
 const qc = new QueryClient({
   defaultOptions: { queries: { retry: 1, staleTime: 30_000 } }
@@ -157,6 +158,7 @@ export default function App() {
                 <Route path="audit" element={<AdminAudit />} />
                 <Route path="infra" element={<AdminInfra />} />
                 <Route path="backups" element={<AdminBackups />} />
+                <Route path="mail" element={<AdminMail />} />
               </Route>
             </Route>
 

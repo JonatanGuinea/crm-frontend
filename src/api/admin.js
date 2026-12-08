@@ -28,6 +28,7 @@ export const getAdminAuditFilters = () => api.get('/admin/audit/filters').then(r
 export const getAdminAuditEvent = id => api.get(`/admin/audit/${id}`).then(r => r.data.data)
 
 export const getAdminInfra = fresh => api.get('/admin/infra', { params: fresh ? { fresh: 1 } : {} }).then(r => r.data.data)
+export const getAdminMailUsage = () => api.get('/admin/mail-usage').then(r => r.data.data)
 export const getAdminBackups = () => api.get('/admin/backups').then(r => r.data.data)
 export const runAdminBackup = () => api.post('/admin/backups/run', { confirm: true }).then(r => r.data.data)
 
