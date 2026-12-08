@@ -1,5 +1,9 @@
 # CHANGELOG — crm-frontend
 
+## 2026-12-08 — Prueba gratis en «Mi plan»
+
+- Si la empresa tiene prueba vigente: etiqueta «Prueba gratis», recuadro «Quedan N días de prueba gratis» con la fecha de fin, y el precio aclara «al terminar la prueba». Si terminó, una línea con la fecha.
+
 ## 2026-12-08 — Sección «Mi plan» en Mi perfil
 
 - `MyPlanSection.jsx`: plan contratado, precio mensual (con usuarios adicionales si corresponde), barra de usuarios incluidos, qué incluye, cobro, soporte y notas de la beta.

@@ -8,6 +8,8 @@ const C = { bg: '#0B0B0C', s1: '#141415', s2: '#1E1E20', s3: '#26262A', linea: '
 const CIFRAS = "'DanteUP Cifras', Geist, sans-serif"
 const money = (n, currency = 'ARS') => new Intl.NumberFormat('es-AR', { style: 'currency', currency, minimumFractionDigits: 2, maximumFractionDigits: 2 }).format(n || 0)
 const fmtDate = d => new Date(d).toLocaleDateString('es-AR', { day: 'numeric', month: 'long', year: 'numeric' })
+// Fechas guardadas a medianoche UTC (fin de prueba): se muestran sin corrimiento de zona
+const fmtDay = d => new Date(d).toLocaleDateString('es-AR', { day: 'numeric', month: 'long', year: 'numeric', timeZone: 'UTC' })
 
 function CheckSvg() {
   return <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke={C.ok} strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" style={{ flexShrink: 0, marginTop: 2 }}><polyline points="20 6 9 17 4 12" /></svg>
@@ -32,7 +34,8 @@ export default function MyPlanSection({ SectionHead }) {
   if (isLoading) return <><SectionHead>Mi plan</SectionHead><div className="du-skeleton" style={{ height: 180, borderRadius: '0 16px 16px 0', marginBottom: 28 }} /></>
   if (error || !data) return null
 
-  const { plan, usage, support, organization, canRequestChange } = data
+  const { plan, usage, support, organization, canRequestChange, trial } = data
+  const inTrial = !!trial?.active
   const over = usage.extraUsers > 0
   const pct = Math.min(100, (usage.activeUsers / usage.includedUsers) * 100)
   const subject = encodeURIComponent(`Cambio de plan — ${organization.name}`)
@@ -52,12 +55,25 @@ export default function MyPlanSection({ SectionHead }) {
             <p style={{ fontSize: 16, fontWeight: 600, color: C.crema, margin: 0 }}>{plan.name}</p>
             <p style={{ fontSize: 12, color: C.piedra, margin: '3px 0 0' }}>{organization.name} · desde el {fmtDate(organization.since)}</p>
           </div>
-          <span style={{ display: 'inline-flex', padding: '2px 8px', borderRadius: '0 6px 6px 0', fontSize: 10.5, fontWeight: 600, background: 'rgba(125,190,147,0.12)', color: C.ok, whiteSpace: 'nowrap' }}>{plan.stage}</span>
+          <span style={{ display: 'inline-flex', padding: '2px 8px', borderRadius: '0 6px 6px 0', fontSize: 10.5, fontWeight: 600, background: inTrial ? 'rgba(142,177,222,0.14)' : 'rgba(125,190,147,0.12)', color: inTrial ? C.info : C.ok, whiteSpace: 'nowrap' }}>{inTrial ? 'Prueba gratis' : plan.stage}</span>
         </div>
+
+        {/* Prueba gratis */}
+        {inTrial && (
+          <div style={{ marginTop: 14, padding: '12px 14px', background: 'rgba(142,177,222,0.08)', borderLeft: `3px solid ${C.info}`, borderRadius: '0 10px 10px 0' }}>
+            <p style={{ fontSize: 15, fontWeight: 600, color: C.crema, margin: 0 }}>
+              {trial.daysLeft === 0 ? 'Hoy es el último día de la prueba gratis' : `Quedan ${trial.daysLeft} día${trial.daysLeft !== 1 ? 's' : ''} de prueba gratis`}
+            </p>
+            <p style={{ fontSize: 12, color: C.arena, margin: '3px 0 0' }}>La prueba termina el {fmtDay(trial.endsAt)}. Después se cobra el plan.</p>
+          </div>
+        )}
+        {trial && !inTrial && (
+          <p style={{ fontSize: 11.5, color: C.piedra, margin: '10px 0 0' }}>La prueba gratis terminó el {fmtDay(trial.endsAt)}.</p>
+        )}
 
         <div style={{ display: 'flex', alignItems: 'baseline', gap: 6, margin: '16px 0 4px' }}>
           <span style={{ fontSize: 26, fontWeight: 700, fontFamily: CIFRAS, color: C.crema, letterSpacing: '-0.02em' }}>{money(usage.monthlyTotal, plan.currency)}</span>
-          <span style={{ fontSize: 12, color: C.piedra }}>por mes</span>
+          <span style={{ fontSize: 12, color: C.piedra }}>{inTrial ? 'por mes, al terminar la prueba' : 'por mes'}</span>
         </div>
         {over && (
           <p style={{ fontSize: 11.5, color: C.arena, margin: 0 }}>
