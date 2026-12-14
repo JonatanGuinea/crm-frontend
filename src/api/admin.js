@@ -26,6 +26,7 @@ export const getAdminFinance = params => api.get('/admin/finance', { params: cle
 
 export const getAdminAudit = params => api.get('/admin/audit', { params: clean(params) }).then(r => r.data.data)
 export const getAdminAuditFilters = () => api.get('/admin/audit/filters').then(r => r.data.data)
+export const getAdminActivity = params => api.get('/admin/activity', { params: clean(params) }).then(r => r.data.data)
 export const getAdminAuditEvent = id => api.get(`/admin/audit/${id}`).then(r => r.data.data)
 
 export const getAdminInfra = fresh => api.get('/admin/infra', { params: fresh ? { fresh: 1 } : {} }).then(r => r.data.data)

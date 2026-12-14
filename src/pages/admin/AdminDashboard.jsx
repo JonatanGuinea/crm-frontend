@@ -2,8 +2,9 @@ import { useState } from 'react'
 import { Link } from 'react-router-dom'
 import { useQuery } from '@tanstack/react-query'
 import { getAdminDashboard } from '../../api/admin'
+import { ActivityList } from './ActivityFeed'
 import {
-  C, CIFRAS, PageHeader, Card, Kpi, Row, Badge, StyleBadge, Loading, ErrorBox, Select, BarChart, Distribution, ActivityList,
+  C, CIFRAS, PageHeader, Card, Kpi, Row, Badge, StyleBadge, Loading, ErrorBox, Select, BarChart, Distribution,
   PLAN_STYLE, ORG_STATUS_STYLE, PROJECT_STATUS, fmtNum, fmtMoney, fmtDate, fmtAgo, fmtDuration, fmtBytes, apiError, GhostBtn, CapacityBar,
 } from './ui'
 

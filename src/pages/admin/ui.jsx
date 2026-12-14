@@ -410,25 +410,4 @@ export function ReasonModal({ title, message, confirmLabel, danger, requireReaso
   )
 }
 
-/* ── actividad ─────────────────────────────────────────────────────────── */
-const KIND_LABEL = { quote: 'Presupuesto', project: 'Proyecto', client: 'Cliente', task: 'Tarea', cash: 'Caja', audit: 'Sistema' }
-export function ActivityList({ items, showOrg = true, showUser = true }) {
-  if (!items?.length) return <Unavailable>Sin actividad registrada.</Unavailable>
-  return (
-    <div>
-      {items.map((a, i) => (
-        <div key={i} style={{ display: 'flex', gap: 10, padding: '9px 0', borderBottom: i === items.length - 1 ? 'none' : `1px solid ${C.linea}` }}>
-          <Badge bg={C.s3} color={C.arena} label={KIND_LABEL[a.kind] || a.kind} />
-          <div style={{ minWidth: 0, flex: 1 }}>
-            <p style={{ fontSize: 12.5, color: C.crema, margin: 0, overflowWrap: 'anywhere' }}>
-              {a.action}{a.detail ? <span style={{ color: C.piedra }}> · {String(a.detail).slice(0, 120)}</span> : null}
-            </p>
-            <p style={{ fontSize: 11, color: C.piedra, margin: '2px 0 0' }}>
-              {showUser && (a.userName || 'Sistema')}{showUser && showOrg && a.organizationName ? ' · ' : ''}{showOrg && a.organizationName}{(showUser || showOrg) ? ' · ' : ''}{fmtAgo(a.createdAt)}
-            </p>
-          </div>
-        </div>
-      ))}
-    </div>
-  )
-}
+/* ── actividad: ver ActivityFeed.jsx ──────────────────────────────────── */

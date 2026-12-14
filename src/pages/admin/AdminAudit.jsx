@@ -32,7 +32,7 @@ function Diff({ before, after }) {
   )
 }
 
-function EventPanel({ id, onClose }) {
+export function EventPanel({ id, onClose }) {
   const { data: ev, isLoading, error } = useQuery({ queryKey: ['admin-audit-event', id], queryFn: () => getAdminAuditEvent(id) })
   const field = (label, value) => (
     <div style={{ display: 'flex', gap: 12, padding: '7px 0', borderBottom: `1px solid ${C.linea}`, fontSize: 12.5 }}>

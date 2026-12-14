@@ -5,8 +5,9 @@ import { getAdminOrganization, setOrganizationStatus } from '../../api/admin'
 import { useToast } from '../../components/Toast'
 import { PlanSelect, usePlanChange } from './plan'
 import PlanTermsCard from './PlanTermsCard'
+import { ActivityFeed } from './ActivityFeed'
 import {
-  C, TD, TH, PageHeader, Card, Row, Badge, StyleBadge, Loading, ErrorBox, Table, ActivityList, ReasonModal, GhostBtn, RowLink, Unavailable,
+  C, TD, TH, PageHeader, Card, Row, Badge, StyleBadge, Loading, ErrorBox, Table, ReasonModal, GhostBtn, RowLink, Unavailable,
   ORG_STATUS_STYLE, ROLE_LABEL, MEMBERSHIP_STATUS, PROJECT_STATUS, QUOTE_STATUS, fmtDate, fmtDateTime, fmtAgo, fmtNum, fmtMoney, apiError,
 } from './ui'
 
@@ -130,7 +131,7 @@ export default function AdminOrganizationDetail() {
 
       <div className="grid grid-cols-1 lg:grid-cols-2 gap-4">
         <Card title="Actividad histórica" action={<Link to={`/admin/audit?orgId=${org.id}`} style={{ fontSize: 11.5, color: C.arena }}>Auditoría de la empresa</Link>}>
-          <ActivityList items={org.activity} showOrg={false} />
+          <ActivityFeed key={org.id} initial={org.activity} organizationId={org.id} showOrg={false} />
         </Card>
         <Card title="Acciones administrativas sobre la empresa">
           {org.adminHistory.length ? org.adminHistory.map((a, i) => (

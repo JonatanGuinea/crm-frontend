@@ -5,8 +5,9 @@ import { getAdminUser, setUserStatus } from '../../api/admin'
 import { useAuth } from '../../context/AuthContext'
 import { useToast } from '../../components/Toast'
 import { UserBadges } from './AdminUsers'
+import { ActivityFeed } from './ActivityFeed'
 import {
-  C, TD, TH, PageHeader, Card, Row, StyleBadge, Loading, ErrorBox, Table, ActivityList, ReasonModal, GhostBtn, Unavailable, RowLink,
+  C, TD, TH, PageHeader, Card, Row, StyleBadge, Loading, ErrorBox, Table, ReasonModal, GhostBtn, Unavailable, RowLink,
   ORG_STATUS_STYLE, ROLE_LABEL, MEMBERSHIP_STATUS, fmtDate, fmtDateTime, fmtAgo, fmtNum, apiError,
 } from './ui'
 
@@ -112,7 +113,7 @@ export default function AdminUserDetail() {
           )) : <Unavailable>Sin accesos registrados (el registro empezó el 17/11/2026).</Unavailable>}
         </Card>
         <Card title="Actividad" action={<Link to={`/admin/audit?actorId=${u.id}`} style={{ fontSize: 11.5, color: C.arena }}>Auditoría del usuario</Link>}>
-          <ActivityList items={u.activity} showUser={false} />
+          <ActivityFeed key={u.id} initial={u.activity} userId={u.id} showUser={false} />
         </Card>
       </div>
 
