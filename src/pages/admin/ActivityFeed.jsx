@@ -12,6 +12,8 @@ import {
 
 const KIND_LABEL = { quote: 'Presupuesto', project: 'Proyecto', client: 'Cliente', task: 'Tarea', cash: 'Caja', audit: 'Sistema' }
 const NOUN = { quote: 'el presupuesto', project: 'el proyecto', client: 'el cliente', task: 'la tarea' }
+// Conceptos que el sistema guarda como código
+const CASH_CONCEPT = { quote_installment: 'Cuota de presupuesto', quote_payment: 'Pago de presupuesto', transfer: 'Transferencia entre cuentas', membership: 'Cobro de membresía' }
 const HISTORY_VERB = {
   created: 'Creó', updated: 'Editó', status_changed: 'Cambió el estado de', status_change: 'Cambió el estado de',
   sent_email: 'Envió por email', reactivated: 'Reactivó', duplicated: 'Duplicó', auto_expired: 'Venció automáticamente',
@@ -33,6 +35,7 @@ const AUDIT_FIXED = {
   'admin.organization.suspend': 'Suspendió la empresa (panel Sistema)', 'admin.organization.reactivate': 'Reactivó la empresa (panel Sistema)',
   'admin.user.disable': 'Deshabilitó un usuario (panel Sistema)', 'admin.user.enable': 'Habilitó un usuario (panel Sistema)',
   'notifications.read-all': 'Marcó todas las notificaciones como leídas',
+  'installments.custom': 'Definió cuotas personalizadas de un presupuesto',
 }
 const ENTITY_LABEL = {
   quotes: 'un presupuesto', projects: 'un proyecto', clients: 'un cliente', tasks: 'una tarea', 'cash-movements': 'un movimiento de caja',
@@ -45,7 +48,8 @@ const METHOD_VERB = { POST: 'Creó', PUT: 'Modificó', PATCH: 'Modificó', DELET
 
 function describe(a) {
   if (a.kind === 'cash') {
-    return { title: `${CASH_TYPE[a.action] || a.action}: ${a.ref?.label || a.detail || ''}`, amount: a.ref?.amount }
+    const concept = a.ref?.label || a.detail || ''
+    return { title: `${CASH_TYPE[a.action] || a.action}: ${CASH_CONCEPT[concept] || concept}`, amount: a.ref?.amount }
   }
   if (a.kind === 'audit') {
     if (AUDIT_FIXED[a.action]) return { title: AUDIT_FIXED[a.action] }
@@ -60,7 +64,7 @@ function describe(a) {
   const name = a.ref?.label ? `${NOUN[a.kind]} ${a.ref.label}` : `${NOUN[a.kind] || ''}${a.deleted ? ' (ya eliminado)' : ''}`
   let detail = a.detail
   if (a.kind === 'task' && detail) detail = detail.replace(/[a-z_]+/g, w => TASK_STATUS[w] || w)
-  return { title: `${verb} ${name}`.trim(), detail }
+  return { title: `${verb} ${name}`.replace(/\bde el\b/g, 'del').trim(), detail }
 }
 
 function factValue(f) {
