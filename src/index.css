@@ -183,6 +183,26 @@ input:-webkit-autofill:active {
 }
 .du-btn-pri:hover:not(:disabled) { background: #E8E3D9; }
 .du-btn-pri:disabled { opacity: 0.5; cursor: not-allowed; }
+.du-btn-sec {
+  height: 42px;
+  width: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  padding: 0 16px;
+  border: 1px solid #2C2C2F;
+  border-radius: 0 10px 10px 0;
+  background: transparent;
+  color: #F2EDE3;
+  font-size: 14px;
+  font-weight: 500;
+  text-decoration: none;
+  cursor: pointer;
+  font-family: inherit;
+  transition: border-color 0.15s, background 0.15s;
+}
+.du-btn-sec:hover { border-color: #8C877E; background: rgba(242,237,227,.04); }
 
 /* ── DanteUP nav items ────────────────────────────────────── */
 .du-nav-item {

@@ -1,5 +1,9 @@
 # CHANGELOG — crm-frontend
 
+## 2026-12-15 — Botón «¿Qué es DanteUP?» en el login
+
+- Debajo de «Crear cuenta», un botón secundario (`.du-btn-sec`) que abre danteup.com en otra pestaña, para quien llega a la app antes que a la landing.
+
 ## 2026-12-08 — Plan DanteUP editable en el panel Sistema
 
 - Detalle de empresa (`/admin/organizations/:id`): tarjeta **Plan DanteUP** (`PlanTermsCard.jsx`) con plan, precio, usuarios, prueba gratis y nota interna. Botón **Editar**: fecha de fin de prueba (+30/+60/+90 días o Quitar), precio especial, usuarios incluidos, nota interna y motivo.
