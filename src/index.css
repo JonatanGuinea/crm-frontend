@@ -203,6 +203,31 @@ input:-webkit-autofill:active {
   transition: border-color 0.15s, background 0.15s;
 }
 .du-btn-sec:hover { border-color: #8C877E; background: rgba(242,237,227,.04); }
+.du-btn-landing { height: 56px; width: auto; align-self: flex-start; padding: 0 26px; font-size: 18px; gap: 10px; }
+
+/* Palabra en neón, igual que «proyectos» en la landing */
+.du-neon { position: relative; isolation: isolate; color: #FFFFFF; text-shadow: 0 0 2px rgba(255,255,255,.7); animation: du-neon-texto 1.3s linear .6s both; }
+.du-neon::before, .du-neon::after {
+  content: attr(data-texto); content: attr(data-texto) / "";
+  position: absolute; inset: 0; z-index: -1; pointer-events: none; text-shadow: none; color: transparent; opacity: .25;
+  background: linear-gradient(90deg, #8EB1DE, #7DBE93, #F2EDE3, #8EB1DE) 0 0 / 200% 100% repeat-x;
+  -webkit-background-clip: text; background-clip: text;
+  animation: du-neon-luz 1.3s linear .6s both, du-neon-ola 6s linear infinite;
+}
+.du-neon::before { filter: blur(4px) saturate(1.8) brightness(1.25); }
+.du-neon::after { filter: blur(16px) saturate(2) brightness(1.4); }
+@keyframes du-neon-texto {
+  0%, 14%, 20%, 46%, 52% { color: #B9B4AA; text-shadow: none; }
+  16%, 48%, 100% { color: #FFFFFF; text-shadow: 0 0 2px rgba(255,255,255,.7); }
+}
+@keyframes du-neon-luz {
+  0%, 14%, 20%, 46%, 52% { opacity: 0; }
+  16%, 48%, 100% { opacity: .25; }
+}
+@keyframes du-neon-ola { to { background-position: -200% 0; } }
+@media (prefers-reduced-motion: reduce) {
+  .du-neon, .du-neon::before, .du-neon::after { animation: none; }
+}
 
 /* ── DanteUP nav items ────────────────────────────────────── */
 .du-nav-item {
