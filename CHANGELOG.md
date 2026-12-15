@@ -1,5 +1,10 @@
 # CHANGELOG — crm-frontend
 
+## 2026-12-15 — «¿Qué es DANTEUP?» al panel izquierdo, con neón
+
+- En escritorio el botón pasa al panel izquierdo del login, debajo del texto de marca, más grande (56 px, 18 px de letra). En celular sigue debajo de «Crear cuenta», porque el panel izquierdo no se ve.
+- «DANTEUP» en mayúsculas con el efecto neón de «proyectos» en la landing (`.du-neon`): se enciende con parpadeo y el brillo recorre azul, verde y crema. Sin animación si el sistema pide menos movimiento.
+
 ## 2026-12-15 — Botón «¿Qué es DanteUP?» en el login
 
 - Debajo de «Crear cuenta», un botón secundario (`.du-btn-sec`) que abre danteup.com en otra pestaña, para quien llega a la app antes que a la landing.

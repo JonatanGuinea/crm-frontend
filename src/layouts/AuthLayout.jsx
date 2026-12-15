@@ -1,9 +1,10 @@
-import { Outlet } from 'react-router-dom'
+import { Outlet, useLocation } from 'react-router-dom'
 import tramaUrl from '../assets/danteup/trama-oscuro.svg'
 import logoUrl from '../assets/danteup/logotipo-crema.svg'
 import escalonesUrl from '../assets/danteup/escalones-crema.svg'
 
 export default function AuthLayout() {
+  const { pathname } = useLocation()
   return (
     <div style={{ minHeight: '100vh', display: 'flex', background: '#0B0B0C', color: '#F2EDE3', fontFamily: 'Geist, system-ui, sans-serif', WebkitFontSmoothing: 'antialiased' }}>
 
@@ -29,6 +30,13 @@ export default function AuthLayout() {
           <p style={{ fontSize: 19, lineHeight: 1.5, color: '#B9B4AA' }}>
             Clientes, presupuestos, proyectos y cobros en un solo lugar.
           </p>
+          {/* Acceso a la landing para quien llega directo a la app */}
+          {pathname === '/login' && (
+            <a href="https://danteup.com" target="_blank" rel="noopener noreferrer" className="du-btn-sec du-btn-landing" style={{ marginTop: 10 }}>
+              <span>¿Qué es <span className="du-neon" data-texto="DANTEUP">DANTEUP</span>?</span>
+              <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={2}><path strokeLinecap="round" strokeLinejoin="round" d="M13.5 6H5.25A2.25 2.25 0 003 8.25v10.5A2.25 2.25 0 005.25 21h10.5A2.25 2.25 0 0018 18.75V10.5m-10.5 6L21 3m0 0h-5.25M21 3v5.25"/></svg>
+            </a>
+          )}
         </div>
 
         <img src={escalonesUrl} alt="" style={{ width: '100%', maxWidth: 520, height: 'auto' }} />
