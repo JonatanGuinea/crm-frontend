@@ -21,7 +21,14 @@ function content(a) {
   const paid = a.kind === 'paid'
   const what = paid ? 'Tu plan' : 'Tu prueba gratis'
   const verb = paid ? 'renovar' : 'activar'
-  if (a.kind === 'subscription') return null // suscripción de Mercado Pago: no vence
+  if (a.kind === 'subscription') { // suscripción de Mercado Pago: no vence, salvo que falle el cobro del mes
+    if (a.state === 'active' || (a.state === 'grace' && !a.manages)) return null
+    if (a.manages) {
+      return a.state === 'grace'
+        ? { tone: 'warn', title: 'No se pudo cobrar tu plan', text: a.graceDaysLeft === 0 ? 'Hoy es el último día para pagarlo sin pasar a solo lectura.' : `Te quedan ${days(a.graceDaysLeft)} para pagarlo.` }
+        : { tone: 'err', title: 'No se pudo cobrar tu plan: modo solo lectura', text: 'Podés ver tus datos, pero no crear ni modificar hasta que se haga el pago.' }
+    }
+  }
   if (a.state === 'readonly') {
     return a.manages
       ? { tone: 'err', title: `${what} terminó: modo solo lectura`, text: `Podés ver tus datos, pero no crear ni modificar hasta ${verb} el plan.` }
@@ -69,7 +76,7 @@ export default function PlanBanner() {
         <div style={{ display: 'flex', alignItems: 'center', gap: 14 }}>
           <Link to="/profile#mi-plan" style={{ fontSize: 12, color: C.arena, textDecoration: 'underline', textUnderlineOffset: 3 }}>Ver mi plan</Link>
           {data.canActivate
-            ? <button type="button" onClick={() => activate.mutate()} disabled={activate.isPending} style={cta}>{activate.isPending ? 'Abriendo…' : data.kind === 'paid' ? 'Renovar el plan' : 'Activar el plan'}</button>
+            ? <button type="button" onClick={() => activate.mutate()} disabled={activate.isPending} style={cta}>{activate.isPending ? 'Abriendo…' : data.kind === 'subscription' ? 'Pagar con otra tarjeta' : data.kind === 'paid' ? 'Renovar el plan' : 'Activar el plan'}</button>
             : !data.online && <a href={planContactHref(data)} target="_blank" rel="noopener noreferrer" style={cta}>{data.kind === 'paid' ? 'Renovar el plan' : 'Activar el plan'}</a>}
         </div>
       )}

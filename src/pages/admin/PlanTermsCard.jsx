@@ -28,7 +28,7 @@ function TrialText({ trial }) {
 // Situación actual: qué puede hacer la empresa hoy y hasta cuándo
 function AccessText({ access: a }) {
   if (a.state === 'free') return <span style={{ color: C.piedra }}>Sin vencimiento</span>
-  if (a.kind === 'subscription') return <span style={{ color: C.ok }}>Suscripción activa · sin vencimiento</span>
+  if (a.kind === 'subscription' && a.state === 'active') return <span style={{ color: C.ok }}>Suscripción activa · sin vencimiento</span>
   if (a.state === 'active') return <span style={{ color: C.ok }}>{a.kind === 'paid' ? 'Paga' : 'En prueba'} hasta el {fmtDay(a.endsAt)}</span>
   if (a.state === 'readonly') return <span style={{ color: C.err }}>Solo lectura desde el {fmtDay(new Date(a.graceUntil).getTime() + 86400000)}</span>
   return <span style={{ color: C.warn }}>{a.graceUntil ? `En gracia hasta el ${fmtDay(a.graceUntil)}` : 'Vencida: la gracia empieza con el próximo aviso'}</span>

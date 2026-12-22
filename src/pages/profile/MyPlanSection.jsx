@@ -78,7 +78,7 @@ function CancelModal({ access, onClose }) {
       <div role="dialog" aria-label="Cancelar suscripción" onClick={e => e.stopPropagation()} style={{ width: '100%', maxWidth: 420, background: C.s2, border: `1px solid ${C.linea}`, borderRadius: '0 16px 16px 0', padding: '20px 22px' }}>
         <p style={{ fontSize: 15, fontWeight: 600, color: C.crema, margin: 0 }}>¿Cancelar la suscripción?</p>
         <p style={{ fontSize: 13, color: C.arena, lineHeight: 1.55, margin: '8px 0 18px' }}>
-          Mercado Pago no te cobra más. {access.coveredUntil ? `Seguís con acceso completo hasta el ${fmtDay(access.coveredUntil)}.` : ''} Después tenés 7 días de gracia y la empresa queda en solo lectura. No se borra nada y podés volver a activarla cuando quieras.
+          Mercado Pago no te cobra más. {access.state === 'readonly' ? 'La empresa sigue en solo lectura.' : access.state === 'grace' ? `Tenés acceso completo hasta el ${fmtDay(access.graceUntil)} y después la empresa queda en solo lectura.` : <>{access.coveredUntil ? `Seguís con acceso completo hasta el ${fmtDay(access.coveredUntil)}.` : ''} Después tenés 7 días de gracia y la empresa queda en solo lectura.</>} No se borra nada y podés volver a activarla cuando quieras.
         </p>
         <div style={{ display: 'flex', justifyContent: 'flex-end', gap: 8 }}>
           <button type="button" onClick={onClose} style={{ ...ctaStyle, background: 'none', border: `1px solid ${C.linea}`, color: C.crema }}>Volver</button>
@@ -112,7 +112,8 @@ export default function MyPlanSection({ SectionHead }) {
   const subscribed = access.kind === 'subscription'
   const inTrial = access.state === 'active' && access.kind === 'trial'
   const ended = access.state === 'grace' || access.state === 'readonly'
-  const activateLabel = activate.isPending ? 'Abriendo…' : paid ? 'Renovar el plan' : 'Activar el plan'
+  const failed = subscribed && ended // Mercado Pago no pudo cobrar el mes
+  const activateLabel = activate.isPending ? 'Abriendo…' : failed ? 'Pagar con otra tarjeta' : paid ? 'Renovar el plan' : 'Activar el plan'
   const over = usage.extraUsers > 0
   const pct = Math.min(100, (usage.activeUsers / usage.includedUsers) * 100)
   const subject = encodeURIComponent(`Cambio de plan — ${organization.name}`)
@@ -132,7 +133,7 @@ export default function MyPlanSection({ SectionHead }) {
             <p style={{ fontSize: 16, fontWeight: 600, color: C.crema, margin: 0 }}>{plan.name}</p>
             <p style={{ fontSize: 12, color: C.piedra, margin: '3px 0 0' }}>{organization.name} · desde el {fmtDate(organization.since)}</p>
           </div>
-          <span style={{ display: 'inline-flex', padding: '2px 8px', borderRadius: '0 6px 6px 0', fontSize: 10.5, fontWeight: 600, background: ended ? 'rgba(226,182,99,0.12)' : inTrial ? 'rgba(142,177,222,0.14)' : 'rgba(125,190,147,0.12)', color: ended ? C.warn : inTrial ? C.info : C.ok, whiteSpace: 'nowrap' }}>{ended ? (paid ? 'Plan vencido' : 'Prueba terminada') : inTrial ? 'Prueba gratis' : plan.stage}</span>
+          <span style={{ display: 'inline-flex', padding: '2px 8px', borderRadius: '0 6px 6px 0', fontSize: 10.5, fontWeight: 600, background: ended ? 'rgba(226,182,99,0.12)' : inTrial ? 'rgba(142,177,222,0.14)' : 'rgba(125,190,147,0.12)', color: ended ? C.warn : inTrial ? C.info : C.ok, whiteSpace: 'nowrap' }}>{failed ? 'Cobro rechazado' : ended ? (paid ? 'Plan vencido' : 'Prueba terminada') : inTrial ? 'Prueba gratis' : plan.stage}</span>
         </div>
 
         {(mpReturn === 'checking' || (mpReturn === 'ok' && subscribed) || (mpReturn === 'pending' && !subscribed)) && (
@@ -153,7 +154,7 @@ export default function MyPlanSection({ SectionHead }) {
             {canActivate && <button type="button" onClick={() => activate.mutate()} disabled={activate.isPending} style={{ ...ctaStyle, marginTop: 10 }}>{activateLabel}</button>}
           </div>
         )}
-        {subscribed && (
+        {subscribed && !ended && (
           subscription.overdue
             ? <p style={{ fontSize: 12, color: C.warn, margin: '10px 0 0' }}>Mercado Pago no pudo hacer el último cobro. Revisá la tarjeta en tu cuenta de Mercado Pago o escribinos.</p>
             : <p style={{ fontSize: 12, color: C.ok, margin: '10px 0 0' }}>Suscripción activa en Mercado Pago{subscription.nextPaymentAt ? ` · próximo cobro el ${fmtDate(subscription.nextPaymentAt)}` : ''}.</p>
@@ -163,11 +164,12 @@ export default function MyPlanSection({ SectionHead }) {
         )}
         {ended && (
           <div style={{ marginTop: 14, padding: '12px 14px', background: access.state === 'readonly' ? 'rgba(229,131,115,0.08)' : 'rgba(226,182,99,0.08)', borderLeft: `3px solid ${access.state === 'readonly' ? C.err : C.warn}`, borderRadius: '0 10px 10px 0' }}>
-            <p style={{ fontSize: 15, fontWeight: 600, color: C.crema, margin: 0 }}>{paid ? 'El plan' : 'La prueba gratis'} terminó el {fmtDay(access.endsAt)}</p>
+            <p style={{ fontSize: 15, fontWeight: 600, color: C.crema, margin: 0 }}>{failed ? 'Mercado Pago no pudo cobrar tu plan este mes' : `${paid ? 'El plan' : 'La prueba gratis'} terminó el ${fmtDay(access.endsAt)}`}</p>
             <p style={{ fontSize: 12, color: C.arena, margin: '3px 0 10px' }}>
               {access.state === 'readonly'
                 ? 'La empresa está en solo lectura: podés ver tus datos, pero no crear ni modificar. No se borró nada.'
                 : `Tenés acceso completo ${access.graceUntil ? `hasta el ${fmtDay(access.graceUntil)}` : `por ${access.graceDaysLeft} días más`}. Después vas a poder ver tus datos, pero no modificarlos.`}
+              {failed && ' Revisá la tarjeta en tu cuenta de Mercado Pago, o pagá con otra: se corta la suscripción actual y se abre una nueva.'}
             </p>
             {canActivate
               ? <button type="button" onClick={() => activate.mutate()} disabled={activate.isPending} style={ctaStyle}>{activateLabel}</button>

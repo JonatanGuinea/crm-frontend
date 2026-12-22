@@ -1,5 +1,9 @@
 # CHANGELOG — crm-frontend
 
+## 2026-12-22 — Falla el cobro del mes
+
+Requiere el backend del mismo día. Si Mercado Pago no puede cobrar la suscripción, el cartel y «Mi plan» muestran los días de gracia (o solo lectura) y «Pagar con otra tarjeta».
+
 ## 2026-12-22 — Fin de la prueba gratis y suscripción por Mercado Pago
 
 Requiere el backend del mismo día.
