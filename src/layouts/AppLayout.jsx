@@ -5,6 +5,7 @@ import { useQuery, useQueryClient } from '@tanstack/react-query'
 import { useAuth } from '../context/AuthContext'
 import { useTheme } from '../context/ThemeContext'
 import { useToast } from '../components/Toast'
+import PlanBanner from '../components/PlanBanner'
 import GlobalSearch from '../components/GlobalSearch'
 import OrgSwitcher from '../components/OrgSwitcher'
 import InvitationsBanner from '../components/InvitationsBanner'
@@ -992,6 +993,8 @@ export default function AppLayout() {
           {/* Profile avatar */}
           <ProfileDropdown compact position="down" profile={profile} user={user} />
         </header>
+
+        <PlanBanner />
 
         {/* Page content — padding-bottom en mobile para no quedar bajo el bottom nav */}
         <main className="pb-14 md:pb-0" style={{ flex: 1, overflow: 'auto', display: 'flex', flexDirection: 'column' }}>

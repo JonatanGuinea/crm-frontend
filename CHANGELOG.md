@@ -1,5 +1,14 @@
 # CHANGELOG — crm-frontend
 
+## 2026-12-22 — Fin de la prueba gratis y suscripción por Mercado Pago
+
+Requiere el backend del mismo día.
+
+- `PlanBanner.jsx`: cartel fijo bajo la barra superior (por vencer, en gracia, solo lectura) con «Activar el plan» y «Ver mi plan». En solo lectura lo ve todo el equipo; antes, solo dueño y admins.
+- «Mi plan»: recuadro de prueba o plan vencido, y «Plan pago hasta el…». `/profile#mi-plan` baja directo a la sección.
+- «Activar el plan» (dueño) lleva a Mercado Pago; al volver, «Mi plan» confirma la suscripción. Ahí mismo se ve el próximo cobro y se puede cancelar. Si el backend no tiene Mercado Pago configurado, el botón ofrece el contacto de soporte.
+- Panel Sistema → Empresa: «Situación» y «Mercado Pago» (próximo cobro, cobro atrasado, diferencia de monto con «Actualizar») en la tarjeta Plan DanteUP. La lista de empresas marca «Vencida · en gracia» y «Solo lectura».
+
 ## 2026-12-15 — «¿Qué es DANTEUP?» al panel izquierdo, con neón
 
 - En escritorio el botón pasa al panel izquierdo del login, debajo del texto de marca, más grande (56 px, 18 px de letra). En celular sigue debajo de «Crear cuenta», porque el panel izquierdo no se ve.
@@ -8,6 +17,7 @@
 ## 2026-12-15 — Botón «¿Qué es DanteUP?» en el login
 
 - Debajo de «Crear cuenta», un botón secundario (`.du-btn-sec`) que abre danteup.com en otra pestaña, para quien llega a la app antes que a la landing.
+
 
 ## 2026-12-08 — Plan DanteUP editable en el panel Sistema
 

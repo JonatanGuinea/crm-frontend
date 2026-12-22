@@ -3,7 +3,7 @@ import { getAdminOrganizations } from '../../api/admin'
 import { PlanSelect, usePlanChange } from './plan'
 import {
   C, CIFRAS, TD, card, PageHeader, FilterBar, DebouncedSearch, Select, DateInput, Table, SortTh, Pager, Empty, Loading, ErrorBox,
-  StyleBadge, RowLink, ExportButtons, GhostBtn, useUrlFilters, PLAN_STYLE, ORG_STATUS_STYLE, fmtDate, fmtAgo, fmtNum, apiError,
+  StyleBadge, RowLink, ExportButtons, GhostBtn, useUrlFilters, PLAN_STYLE, ORG_STATUS_STYLE, ACCESS_STYLE, fmtDate, fmtAgo, fmtNum, apiError,
 } from './ui'
 
 function TeamCell({ team }) {
@@ -74,7 +74,7 @@ export default function AdminOrganizations() {
                       <p style={{ margin: 0 }}>{o.owner?.name || '—'}</p>
                       <p style={{ fontSize: 11, color: C.piedra, margin: 0 }}>{o.owner?.email}</p>
                     </td>
-                    <td style={TD}><StyleBadge map={ORG_STATUS_STYLE} value={o.status} /></td>
+                    <td style={TD}><StyleBadge map={ORG_STATUS_STYLE} value={o.status} />{ACCESS_STYLE[o.access?.state] && <> <StyleBadge map={ACCESS_STYLE} value={o.access.state} /></>}</td>
                     <td style={{ ...TD, textAlign: 'right' }}><TeamCell team={o.team} /></td>
                     <td style={{ ...TD, textAlign: 'right', fontFamily: CIFRAS }}>{fmtNum(o.clients)}</td>
                     <td style={{ ...TD, textAlign: 'right', fontFamily: CIFRAS }}>{fmtNum(o.projects)}</td>
@@ -110,7 +110,7 @@ export default function AdminOrganizations() {
                     ))}
                   </div>
                   <div style={{ display: 'flex', alignItems: 'center', gap: 8, marginTop: 10 }}>
-                    <StyleBadge map={ORG_STATUS_STYLE} value={o.status} />
+                    <StyleBadge map={ORG_STATUS_STYLE} value={o.status} />{ACCESS_STYLE[o.access?.state] && <> <StyleBadge map={ACCESS_STYLE} value={o.access.state} /></>}
                     <span style={{ fontSize: 11, color: C.piedra }}>Alta {fmtDate(o.createdAt)} · act. {fmtAgo(o.lastActivityAt)}</span>
                     <span style={{ marginLeft: 'auto' }}><RowLink to={`/admin/organizations/${o.id}`}>Ver →</RowLink></span>
                   </div>

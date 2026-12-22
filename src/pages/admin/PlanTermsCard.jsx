@@ -1,8 +1,8 @@
 import { useState } from 'react'
 import { useMutation, useQueryClient } from '@tanstack/react-query'
-import { setOrganizationPlanTerms } from '../../api/admin'
+import { setOrganizationPlanTerms, updateSubscriptionAmount } from '../../api/admin'
 import { useToast } from '../../components/Toast'
-import { C, CIFRAS, card, Card, Row, Badge, GhostBtn, PrimaryBtn, apiError } from './ui'
+import { C, CIFRAS, card, Card, Row, Badge, GhostBtn, PrimaryBtn, ReasonModal, apiError } from './ui'
 
 /* Plan DanteUP de una empresa: prueba gratis y condiciones especiales (precio, usuarios incluidos,
    nota interna). Lo que se guarda acá se ve en «Mi plan» del cliente (menos la nota). Queda en la auditoría. */
@@ -23,6 +23,15 @@ function TrialText({ trial }) {
   if (!trial) return <span style={{ color: C.piedra }}>Sin prueba</span>
   if (!trial.active) return <span style={{ color: C.piedra }}>Terminó el {fmtDay(trial.endsAt)}</span>
   return <span style={{ color: C.info }}>Hasta el {fmtDay(trial.endsAt)} · {trial.daysLeft === 0 ? 'último día' : `quedan ${trial.daysLeft} días`}</span>
+}
+
+// Situación actual: qué puede hacer la empresa hoy y hasta cuándo
+function AccessText({ access: a }) {
+  if (a.state === 'free') return <span style={{ color: C.piedra }}>Sin vencimiento</span>
+  if (a.kind === 'subscription') return <span style={{ color: C.ok }}>Suscripción activa · sin vencimiento</span>
+  if (a.state === 'active') return <span style={{ color: C.ok }}>{a.kind === 'paid' ? 'Paga' : 'En prueba'} hasta el {fmtDay(a.endsAt)}</span>
+  if (a.state === 'readonly') return <span style={{ color: C.err }}>Solo lectura desde el {fmtDay(new Date(a.graceUntil).getTime() + 86400000)}</span>
+  return <span style={{ color: C.warn }}>{a.graceUntil ? `En gracia hasta el ${fmtDay(a.graceUntil)}` : 'Vencida: la gracia empieza con el próximo aviso'}</span>
 }
 
 function EditModal({ org, onClose }) {
@@ -68,7 +77,7 @@ function EditModal({ org, onClose }) {
               {[30, 60, 90].map(n => <GhostBtn key={n} onClick={() => set('trialEndsAt', argDayPlus(n))}>+{n} días</GhostBtn>)}
               {f.trialEndsAt && <GhostBtn danger onClick={() => set('trialEndsAt', '')}>Quitar</GhostBtn>}
             </div>
-            <p style={hint}>Los atajos cuentan desde hoy. La prueba solo se informa en «Mi plan»: no corta el acceso al vencer.</p>
+            <p style={hint}>Los atajos cuentan desde hoy. Al vencer hay 7 días de gracia y después queda en solo lectura, salvo que active la suscripción de Mercado Pago.</p>
           </div>
           <div className="grid grid-cols-1 sm:grid-cols-2" style={{ gap: 14 }}>
             <div>
@@ -102,12 +111,30 @@ function EditModal({ org, onClose }) {
 
 export default function PlanTermsCard({ org }) {
   const [open, setOpen] = useState(false)
+  const [updating, setUpdating] = useState(false)
+  const qc = useQueryClient()
+  const toast = useToast()
+  const updateAmount = useMutation({
+    mutationFn: () => updateSubscriptionAmount(org.id),
+    onSuccess: () => {
+      toast('Monto actualizado en Mercado Pago', 'success')
+      ;[['admin-org', org.id], ['my-plan']].forEach(k => qc.invalidateQueries({ queryKey: k }))
+      setUpdating(false)
+    },
+    onError: err => toast(apiError(err, 'No se pudo actualizar el monto'), 'error'),
+  })
   const p = org.danteupPlan
   if (!p) return null
+  const sub = p.subscription
   const extra = Math.max(0, p.activeUsers - p.includedUsers)
   return (
     <>
       <Card title="Plan DanteUP" action={<GhostBtn onClick={() => setOpen(true)}>Editar</GhostBtn>}>
+        <Row label="Situación" value={<AccessText access={p.access} />} />
+        <Row label="Mercado Pago" value={!sub.active ? <span style={{ color: C.piedra }}>Sin suscripción</span> : <>
+          <span style={{ color: sub.overdue ? C.warn : C.crema }}>{sub.overdue ? 'Cobro atrasado' : sub.nextPaymentAt ? `Próximo cobro: ${new Date(sub.nextPaymentAt).toLocaleDateString('es-AR')}` : 'Activa'}</span>
+          {sub.amountDue != null && <span style={{ display: 'block', marginTop: 4, fontSize: 11.5, color: C.warn }}>Cobra {money(sub.amount)}, corresponde {sub.amountDue > 0 ? money(sub.amountDue) : 'sin cargo'} {sub.amountDue > 0 && <GhostBtn onClick={() => setUpdating(true)}>Actualizar</GhostBtn>}</span>}
+        </>} />
         <Row label="Plan" value={p.name} />
         <Row label="Precio mensual" value={<>
           <span style={{ fontFamily: CIFRAS }}>{p.monthlyPrice === 0 ? 'Sin cargo' : money(p.monthlyPrice)}</span>
@@ -118,10 +145,14 @@ export default function PlanTermsCard({ org }) {
           {p.customUsers && <> <Badge bg="rgba(226,182,99,0.12)" color={C.warn} label="Especial" /></>}
           {extra > 0 && <span style={{ fontSize: 11, color: C.piedra }}> · {extra} adicional{extra !== 1 ? 'es' : ''} ({money(extra * p.extraUserPrice)})</span>}
         </>} />
-        <Row label="Prueba gratis" value={<TrialText trial={p.trial} />} last={!p.note} />
+        <Row label="Prueba gratis" value={<TrialText trial={p.trial} />} last={!p.note && !org.paidUntil} />
+        {org.paidUntil && <Row label="Pago hasta" value={fmtDay(org.paidUntil)} last={!p.note} />}
         {p.note && <Row label="Nota interna" value={<span style={{ fontFamily: 'inherit', fontWeight: 400, color: C.arena }}>{p.note}</span>} last />}
       </Card>
       {open && <EditModal org={org} onClose={() => setOpen(false)} />}
+      {updating && <ReasonModal title="Actualizar monto en Mercado Pago" confirmLabel="Actualizar monto" busy={updateAmount.isPending}
+        message={`${org.name} pasa de ${money(sub.amount)} a ${money(sub.amountDue)} por mes desde el próximo cobro. Mercado Pago le avisa por correo.`}
+        onClose={() => setUpdating(false)} onConfirm={() => updateAmount.mutate()} />}
     </>
   )
 }

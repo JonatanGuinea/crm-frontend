@@ -25,6 +25,11 @@ export const ORG_STATUS_STYLE = {
   active:    { label: 'Activa',     bg: 'rgba(125,190,147,0.12)', color: C.ok },
   suspended: { label: 'Suspendida', bg: 'rgba(229,131,115,0.12)', color: C.err },
 }
+// Acceso según prueba y pagos (planAccess del backend). «active» y «free» no llevan etiqueta en la lista.
+export const ACCESS_STYLE = {
+  grace:    { label: 'Vencida · en gracia', bg: 'rgba(226,182,99,0.12)', color: C.warn },
+  readonly: { label: 'Solo lectura',        bg: 'rgba(229,131,115,0.12)', color: C.err },
+}
 export const ROLE_LABEL = { owner: 'Dueño', admin: 'Admin', member: 'Miembro' }
 export const MEMBERSHIP_STATUS = { active: 'activo', invited: 'invitado', disabled: 'deshabilitado' }
 export const USER_KIND = {

@@ -32,6 +32,8 @@ const AUDIT_FIXED = {
   'auth.login': 'Inició sesión', 'auth.logout': 'Cerró sesión', 'auth.login_failed': 'Intento de inicio de sesión fallido',
   'backup.run': 'Backup de la base', 'backup.failed': 'Falló el backup', 'admin.export': 'Exportó datos desde el panel',
   'admin.organization.plan': 'Cambió el plan de la empresa (panel Sistema)', 'admin.organization.plan_terms': 'Cambió las condiciones del plan (panel Sistema)',
+  'admin.organization.subscription_amount': 'Actualizó el monto de la suscripción en Mercado Pago (panel Sistema)',
+  'plan.subscription_on': 'Activó la suscripción de Mercado Pago', 'plan.subscription_off': 'Se cortó la suscripción de Mercado Pago', 'plan.subscription_duplicate': 'Se canceló una suscripción repetida en Mercado Pago: revisar si hay que devolver un cobro',
   'admin.organization.suspend': 'Suspendió la empresa (panel Sistema)', 'admin.organization.reactivate': 'Reactivó la empresa (panel Sistema)',
   'admin.user.disable': 'Deshabilitó un usuario (panel Sistema)', 'admin.user.enable': 'Habilitó un usuario (panel Sistema)',
   'notifications.read-all': 'Marcó todas las notificaciones como leídas',

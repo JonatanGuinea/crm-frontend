@@ -12,6 +12,7 @@ export const getAdminOrganizations = params => api.get('/admin/organizations', {
 export const getAdminOrganization = id => api.get(`/admin/organizations/${id}`).then(r => r.data.data)
 export const setOrganizationStatus = (id, status, reason) => api.patch(`/admin/organizations/${id}/status`, { status, reason })
 export const setOrganizationPlanTerms = (id, data) => api.patch(`/admin/organizations/${id}/plan-terms`, data).then(r => r.data.data)
+export const updateSubscriptionAmount = id => api.post(`/admin/organizations/${id}/subscription/amount`).then(r => r.data.data)
 
 export const getAdminUsers = params => api.get('/admin/users', { params: clean(params) }).then(r => r.data.data)
 export const getAdminUser = id => api.get(`/admin/users/${id}`).then(r => r.data.data)

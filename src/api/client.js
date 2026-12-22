@@ -34,6 +34,11 @@ api.interceptors.response.use(
       return Promise.reject(err)
     }
 
+    // Empresa en solo lectura por plan vencido: el cartel (PlanBanner) se actualiza; el mensaje lo muestra cada pantalla
+    if (err.response?.status === 403 && err.response?.data?.code === 'PLAN_READONLY') {
+      window.dispatchEvent(new CustomEvent('plan-readonly'))
+    }
+
     if (err.response?.status === 401) {
       const authPaths = ['/login', '/register', '/accept-invite']
       const isAuthPage = authPaths.some(p => window.location.pathname.startsWith(p))
