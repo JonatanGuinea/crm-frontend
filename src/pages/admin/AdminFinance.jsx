@@ -3,7 +3,7 @@ import { Link } from 'react-router-dom'
 import { useQuery, keepPreviousData } from '@tanstack/react-query'
 import { getAdminFinance, getAdminOrganizations } from '../../api/admin'
 import {
-  C, CIFRAS, TD, TH, PageHeader, Card, Kpi, Row, FilterBar, Select, DateInput, Table, Loading, ErrorBox, Empty, Unavailable, GhostBtn,
+  C, CIFRAS, TD, TH, PageHeader, Card, Kpi, Row, FilterBar, Select, DateInput, Table, Paged, Loading, ErrorBox, Empty, Unavailable, GhostBtn,
   ExportButtons, BarChart, useUrlFilters, fmtMoney, fmtNum, apiError, QUOTE_STATUS,
 } from './ui'
 
@@ -110,10 +110,10 @@ export default function AdminFinance() {
           {(() => {
             const rows = t.byOrganization.filter(r => r.currency === currency)
             return rows.length ? (
-              <Table minWidth={760}>
+              <Paged key={currency} items={rows}>{visible => <Table minWidth={760}>
                 <thead><tr>{['Empresa', 'Aprobado', 'Pendiente (presup.)', 'Cobrado', 'Pagado', 'A cobrar (caja)', ''].map(h => <th key={h} style={{ ...TH, textAlign: h === 'Empresa' || !h ? 'left' : 'right' }}>{h}</th>)}</tr></thead>
                 <tbody>
-                  {rows.map(r => (
+                  {visible.map(r => (
                     <tr key={r.organizationId}>
                       <td style={TD}>{r.organizationName}</td>
                       {['approved', 'quotePending', 'collected', 'spent', 'pendingIncome'].map(k => (
@@ -123,7 +123,7 @@ export default function AdminFinance() {
                     </tr>
                   ))}
                 </tbody>
-              </Table>
+              </Table>}</Paged>
             ) : <Unavailable>Sin datos para esta moneda.</Unavailable>
           })()}
 

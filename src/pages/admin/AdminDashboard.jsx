@@ -4,7 +4,7 @@ import { useQuery } from '@tanstack/react-query'
 import { getAdminDashboard } from '../../api/admin'
 import { ActivityList } from './ActivityFeed'
 import {
-  C, CIFRAS, PageHeader, Card, Kpi, Row, Badge, StyleBadge, Loading, ErrorBox, Select, BarChart, Distribution,
+  C, CIFRAS, PageHeader, Card, Kpi, Row, Paged, Badge, StyleBadge, Loading, ErrorBox, Select, BarChart, Distribution,
   PLAN_STYLE, ORG_STATUS_STYLE, PROJECT_STATUS, fmtNum, fmtMoney, fmtDate, fmtAgo, fmtDuration, fmtBytes, apiError, GhostBtn, CapacityBar,
 } from './ui'
 
@@ -143,7 +143,7 @@ export default function AdminDashboard() {
           ))}
         </Card>
         <Card title="Últimas actividades" action={<Link to="/admin/audit" style={{ fontSize: 11.5, color: C.arena }}>Auditoría</Link>}>
-          <ActivityList items={latest.activity} />
+          <Paged items={latest.activity} pageSize={6}>{rows => <ActivityList items={rows} />}</Paged>
         </Card>
       </div>
 

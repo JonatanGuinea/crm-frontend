@@ -22,7 +22,7 @@ export default function AdminOrganizations() {
   const params = { q: f.q, status: f.status, plan: f.plan, from: f.from, to: f.to, sort: f.sort, order: f.order }
   const { data, isLoading, error, refetch, isFetching } = useQuery({
     queryKey: ['admin-orgs', params, f.page],
-    queryFn: () => getAdminOrganizations({ ...params, page: f.page, pageSize: 25 }),
+    queryFn: () => getAdminOrganizations({ ...params, page: f.page, pageSize: 10 }),
     placeholderData: keepPreviousData,
   })
   const plan = usePlanChange([['admin-orgs'], ['admin-dashboard']])

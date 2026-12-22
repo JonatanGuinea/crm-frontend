@@ -1,7 +1,7 @@
 import { useQuery, useQueryClient } from '@tanstack/react-query'
 import { getAdminInfra } from '../../api/admin'
 import {
-  C, CIFRAS, TD, TH, PageHeader, Card, Kpi, Row, Table, Loading, ErrorBox, Unavailable, GhostBtn, CapacityBar,
+  C, CIFRAS, TD, TH, PageHeader, Card, Kpi, Row, Table, Paged, Loading, ErrorBox, Unavailable, GhostBtn, CapacityBar,
   fmtBytes, fmtNum, fmtDuration, fmtDateTime, fmtAgo, apiError,
 } from './ui'
 
@@ -80,23 +80,23 @@ export default function AdminInfra() {
       <div className="grid grid-cols-1 lg:grid-cols-2 gap-4" style={{ marginBottom: 16 }}>
         <Card title="Consultas más lentas (pg_stat_statements)">
           {data.slowStatements.available ? (
-            data.slowStatements.rows.length ? data.slowStatements.rows.map((r, i) => (
-              <div key={i} style={{ padding: '8px 0', borderBottom: i === data.slowStatements.rows.length - 1 ? 'none' : `1px solid ${C.linea}` }}>
+            data.slowStatements.rows.length ? <Paged items={data.slowStatements.rows} pageSize={5}>{rows => rows.map((r, i) => (
+              <div key={i} style={{ padding: '8px 0', borderBottom: i === rows.length - 1 ? 'none' : `1px solid ${C.linea}` }}>
                 <div style={{ display: 'flex', gap: 12, fontSize: 12, color: C.arena, fontFamily: CIFRAS }}>
                   <span>prom {r.meanMs} ms</span><span>máx {r.maxMs} ms</span><span>{fmtNum(r.calls)} llamadas</span>
                 </div>
                 <code style={{ fontSize: 11, color: C.crema, display: 'block', overflowWrap: 'anywhere', marginTop: 3 }}>{r.query}</code>
               </div>
-            )) : <Unavailable>Sin estadísticas todavía.</Unavailable>
+            ))}</Paged> : <Unavailable>Sin estadísticas todavía.</Unavailable>
           ) : <Unavailable>{data.slowStatements.reason} Se muestran en su lugar las consultas lentas medidas por Prisma.</Unavailable>}
         </Card>
         <Card title="Consultas lentas y errores medidos por Prisma">
-          {prisma.slowQueries.length ? prisma.slowQueries.slice(0, 10).map((q, i) => (
+          {prisma.slowQueries.length ? <Paged items={prisma.slowQueries} pageSize={5}>{rows => rows.map((q, i) => (
             <div key={i} style={{ padding: '7px 0', borderBottom: `1px solid ${C.linea}` }}>
               <span style={{ fontSize: 12, color: C.warn, fontFamily: CIFRAS }}>{q.ms} ms · {fmtDateTime(q.at)}</span>
               <code style={{ fontSize: 11, color: C.arena, display: 'block', overflowWrap: 'anywhere', marginTop: 2 }}>{q.query}</code>
             </div>
-          )) : <Unavailable>Sin consultas lentas desde el último reinicio.</Unavailable>}
+          ))}</Paged> : <Unavailable>Sin consultas lentas desde el último reinicio.</Unavailable>}
           {prisma.errors.length > 0 && prisma.errors.slice(0, 5).map((e, i) => (
             <p key={i} style={{ fontSize: 11.5, color: C.err, margin: '8px 0 0', overflowWrap: 'anywhere' }}>{fmtDateTime(e.at)} · {e.message}</p>
           ))}
@@ -105,10 +105,10 @@ export default function AdminInfra() {
 
       <p style={{ fontSize: 10.5, fontWeight: 600, textTransform: 'uppercase', letterSpacing: '0.1em', color: C.arena, margin: '0 0 8px' }}>Tablas</p>
       {data.tables?.error ? <Unavailable>{data.tables.error}</Unavailable> : (
-        <Table minWidth={820}>
+        <Paged items={tables}>{rows => <Table minWidth={820}>
           <thead><tr>{['Tabla', 'Filas (estim.)', 'Datos', 'Índices', 'Total', 'Seq scans', 'Index scans', 'Último autovacuum'].map((h, i) => <th key={h} style={{ ...TH, textAlign: i ? 'right' : 'left' }}>{h}</th>)}</tr></thead>
           <tbody>
-            {tables.map(t => (
+            {rows.map(t => (
               <tr key={t.table}>
                 <td style={{ ...TD, fontFamily: CIFRAS, fontSize: 12.5 }}>{t.table}</td>
                 {[fmtNum(t.rowsEstimate), fmtBytes(t.tableBytes), fmtBytes(t.indexBytes), fmtBytes(t.totalBytes), fmtNum(t.seqScans), fmtNum(t.idxScans), t.lastAutovacuum ? fmtDateTime(t.lastAutovacuum) : '—'].map((v, i) => (
@@ -117,17 +117,17 @@ export default function AdminInfra() {
               </tr>
             ))}
           </tbody>
-        </Table>
+        </Table>}</Paged>
       )}
 
       <p style={{ fontSize: 10.5, fontWeight: 600, textTransform: 'uppercase', letterSpacing: '0.1em', color: C.arena, margin: '18px 0 8px' }}>
         Índices ({indexes.length}{unusedIdx.length ? ` · ${unusedIdx.length} sin uso desde el último reset de estadísticas` : ''})
       </p>
       {data.indexes?.error ? <Unavailable>{data.indexes.error}</Unavailable> : (
-        <Table minWidth={820}>
+        <Paged items={indexes}>{rows => <Table minWidth={820}>
           <thead><tr>{['Tabla', 'Índice', 'Usos', 'Tamaño', 'Definición'].map(h => <th key={h} style={TH}>{h}</th>)}</tr></thead>
           <tbody>
-            {indexes.map(i => (
+            {rows.map(i => (
               <tr key={i.index}>
                 <td style={{ ...TD, fontSize: 12, color: C.arena }}>{i.table}</td>
                 <td style={{ ...TD, fontSize: 12, fontFamily: CIFRAS }}>{i.index}</td>
@@ -137,7 +137,7 @@ export default function AdminInfra() {
               </tr>
             ))}
           </tbody>
-        </Table>
+        </Table>}</Paged>
       )}
     </div>
   )

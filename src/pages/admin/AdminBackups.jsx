@@ -3,7 +3,7 @@ import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query'
 import { getAdminBackups, runAdminBackup } from '../../api/admin'
 import { useToast } from '../../components/Toast'
 import {
-  C, CIFRAS, TD, TH, PageHeader, Card, Kpi, Row, Table, Loading, ErrorBox, Unavailable, PrimaryBtn, ReasonModal, Badge,
+  C, CIFRAS, TD, TH, PageHeader, Card, Kpi, Row, Table, Paged, Loading, ErrorBox, Unavailable, PrimaryBtn, ReasonModal, Badge,
   fmtBytes, fmtDateTime, fmtAgo, apiError,
 } from './ui'
 
@@ -59,10 +59,10 @@ export default function AdminBackups() {
         <div>
           <p style={{ fontSize: 10.5, fontWeight: 600, textTransform: 'uppercase', letterSpacing: '0.1em', color: C.arena, margin: '0 0 8px' }}>Archivos en el bucket</p>
           {data.files.length ? (
-            <Table minWidth={420}>
+            <Paged items={data.files}>{rows => <Table minWidth={420}>
               <thead><tr>{['Archivo', 'Fecha', 'Tamaño'].map(h => <th key={h} style={TH}>{h}</th>)}</tr></thead>
               <tbody>
-                {data.files.map(f => (
+                {rows.map(f => (
                   <tr key={f.name}>
                     <td style={{ ...TD, fontFamily: CIFRAS, fontSize: 12.5 }}>{f.name}</td>
                     <td style={{ ...TD, fontSize: 12.5, color: C.arena }}>{fmtDateTime(f.updatedAt || f.createdAt)}</td>
@@ -70,12 +70,12 @@ export default function AdminBackups() {
                   </tr>
                 ))}
               </tbody>
-            </Table>
+            </Table>}</Paged>
           ) : <Unavailable>No hay archivos.</Unavailable>}
         </div>
         <Card title="Historial de ejecuciones">
-          {data.history.length ? data.history.map((h, i) => (
-            <div key={h.id} style={{ display: 'flex', alignItems: 'center', gap: 10, padding: '8px 0', borderBottom: i === data.history.length - 1 ? 'none' : `1px solid ${C.linea}` }}>
+          {data.history.length ? <Paged items={data.history}>{rows => rows.map((h, i) => (
+            <div key={h.id} style={{ display: 'flex', alignItems: 'center', gap: 10, padding: '8px 0', borderBottom: i === rows.length - 1 ? 'none' : `1px solid ${C.linea}` }}>
               {h.success ? <Badge bg="rgba(125,190,147,0.12)" color={C.ok} label="OK" /> : <Badge bg="rgba(229,131,115,0.12)" color={C.err} label="Falló" />}
               <div style={{ minWidth: 0, flex: 1 }}>
                 <p style={{ fontSize: 12.5, color: C.crema, margin: 0 }}>{h.meta?.trigger === 'manual' ? `Manual · ${h.actorEmail || 'admin'}` : 'Programado'}{h.meta?.sizeBytes ? ` · ${fmtBytes(h.meta.sizeBytes)}` : ''}</p>
@@ -83,7 +83,7 @@ export default function AdminBackups() {
               </div>
               <span style={{ fontSize: 12, color: C.arena, whiteSpace: 'nowrap' }}>{fmtDateTime(h.createdAt)}</span>
             </div>
-          )) : <Unavailable>El historial de ejecuciones se registra desde el 17/11/2026.</Unavailable>}
+          ))}</Paged> : <Unavailable>El historial de ejecuciones se registra desde el 17/11/2026.</Unavailable>}
         </Card>
       </div>
 

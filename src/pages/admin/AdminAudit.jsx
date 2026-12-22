@@ -78,7 +78,7 @@ export default function AdminAudit() {
   const params = { q: f.q, actorId: f.actorId, orgId: f.orgId, action: f.action, entity: f.entity, entityId: f.entityId, result: f.result, from: f.from, to: f.to }
   const { data, isLoading, error, refetch, isFetching } = useQuery({
     queryKey: ['admin-audit', params, f.page],
-    queryFn: () => getAdminAudit({ ...params, page: f.page, pageSize: 50 }),
+    queryFn: () => getAdminAudit({ ...params, page: f.page, pageSize: 20 }),
     placeholderData: keepPreviousData,
   })
   const { data: facets } = useQuery({ queryKey: ['admin-audit-facets'], queryFn: getAdminAuditFilters, staleTime: 60_000 })

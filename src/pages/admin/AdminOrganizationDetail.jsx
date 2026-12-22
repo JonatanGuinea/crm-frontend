@@ -7,7 +7,7 @@ import { PlanSelect, usePlanChange } from './plan'
 import PlanTermsCard from './PlanTermsCard'
 import { ActivityFeed } from './ActivityFeed'
 import {
-  C, TD, TH, PageHeader, Card, Row, Badge, StyleBadge, Loading, ErrorBox, Table, ReasonModal, GhostBtn, RowLink, Unavailable,
+  C, TD, TH, PageHeader, Card, Row, Badge, StyleBadge, Loading, ErrorBox, Table, Paged, ReasonModal, GhostBtn, RowLink, Unavailable,
   ORG_STATUS_STYLE, ROLE_LABEL, MEMBERSHIP_STATUS, PROJECT_STATUS, QUOTE_STATUS, fmtDate, fmtDateTime, fmtAgo, fmtNum, fmtMoney, apiError,
 } from './ui'
 
@@ -87,10 +87,10 @@ export default function AdminOrganizationDetail() {
 
       <div style={{ marginBottom: 16 }}>
         <p style={{ fontSize: 10.5, fontWeight: 600, textTransform: 'uppercase', letterSpacing: '0.1em', color: C.arena, margin: '0 0 8px' }}>Usuarios ({org.members.length})</p>
-        <Table minWidth={640}>
+        <Paged items={org.members}>{rows => <Table minWidth={640}>
           <thead><tr>{['Usuario', 'Rol', 'Estado', 'Último acceso', 'Desde', ''].map(h => <th key={h} style={TH}>{h}</th>)}</tr></thead>
           <tbody>
-            {org.members.map(m => (
+            {rows.map(m => (
               <tr key={m.id}>
                 <td style={TD}>
                   <div style={{ display: 'flex', gap: 6, alignItems: 'center', flexWrap: 'wrap' }}>
@@ -108,24 +108,24 @@ export default function AdminOrganizationDetail() {
               </tr>
             ))}
           </tbody>
-        </Table>
+        </Table>}</Paged>
       </div>
 
       <div className="grid grid-cols-1 lg:grid-cols-3 gap-4" style={{ marginBottom: 16 }}>
         <Card title="Últimos clientes">
-          {org.recent.clients.length ? org.recent.clients.map((c, i) => (
-            <Row key={c.id} label={c.name} value={fmtDate(c.createdAt)} last={i === org.recent.clients.length - 1} />
-          )) : <Unavailable>Sin clientes.</Unavailable>}
+          {org.recent.clients.length ? <Paged items={org.recent.clients} pageSize={5}>{rows => rows.map((c, i) => (
+            <Row key={c.id} label={c.name} value={fmtDate(c.createdAt)} last={i === rows.length - 1} />
+          ))}</Paged> : <Unavailable>Sin clientes.</Unavailable>}
         </Card>
         <Card title="Últimos proyectos">
-          {org.recent.projects.length ? org.recent.projects.map((p, i) => (
-            <Row key={p.id} label={p.title} value={PROJECT_STATUS[p.status]} last={i === org.recent.projects.length - 1} />
-          )) : <Unavailable>Sin proyectos.</Unavailable>}
+          {org.recent.projects.length ? <Paged items={org.recent.projects} pageSize={5}>{rows => rows.map((p, i) => (
+            <Row key={p.id} label={p.title} value={PROJECT_STATUS[p.status]} last={i === rows.length - 1} />
+          ))}</Paged> : <Unavailable>Sin proyectos.</Unavailable>}
         </Card>
         <Card title="Últimos presupuestos">
-          {org.recent.quotes.length ? org.recent.quotes.map((q, i) => (
-            <Row key={q.id} label={`#${String(q.number).padStart(3, '0')} · ${QUOTE_STATUS[q.status]}`} value={fmtMoney(q.total, q.currency)} last={i === org.recent.quotes.length - 1} />
-          )) : <Unavailable>Sin presupuestos.</Unavailable>}
+          {org.recent.quotes.length ? <Paged items={org.recent.quotes} pageSize={5}>{rows => rows.map((q, i) => (
+            <Row key={q.id} label={`#${String(q.number).padStart(3, '0')} · ${QUOTE_STATUS[q.status]}`} value={fmtMoney(q.total, q.currency)} last={i === rows.length - 1} />
+          ))}</Paged> : <Unavailable>Sin presupuestos.</Unavailable>}
         </Card>
       </div>
 
@@ -134,9 +134,9 @@ export default function AdminOrganizationDetail() {
           <ActivityFeed key={org.id} initial={org.activity} organizationId={org.id} showOrg={false} />
         </Card>
         <Card title="Acciones administrativas sobre la empresa">
-          {org.adminHistory.length ? org.adminHistory.map((a, i) => (
-            <Row key={a.id} label={`${a.action.replace('admin.organization.', '')}${a.meta?.reason ? ` · ${a.meta.reason}` : ''}`} value={fmtDateTime(a.createdAt)} last={i === org.adminHistory.length - 1} />
-          )) : <Unavailable>Sin cambios administrativos registrados.</Unavailable>}
+          {org.adminHistory.length ? <Paged items={org.adminHistory}>{rows => rows.map((a, i) => (
+            <Row key={a.id} label={`${a.action.replace('admin.organization.', '')}${a.meta?.reason ? ` · ${a.meta.reason}` : ''}`} value={fmtDateTime(a.createdAt)} last={i === rows.length - 1} />
+          ))}</Paged> : <Unavailable>Sin cambios administrativos registrados.</Unavailable>}
         </Card>
       </div>
 

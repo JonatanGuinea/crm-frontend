@@ -2,7 +2,7 @@ import { useState, useMemo } from 'react'
 import { useQuery, keepPreviousData } from '@tanstack/react-query'
 import { getExplorerEntities, getExplorerRecords, getExplorerRecord, getExplorerOrphans, getAdminOrganizations } from '../../api/admin'
 import {
-  C, CIFRAS, TD, TH, card, PageHeader, Card, FilterBar, DebouncedSearch, Select, DateInput, Table, SortTh, Pager, Empty, Loading, ErrorBox,
+  C, CIFRAS, TD, TH, card, PageHeader, Card, FilterBar, DebouncedSearch, Select, DateInput, Table, SortTh, Pager, Paged, Empty, Loading, ErrorBox,
   Badge, GhostBtn, RowBtn, ExportButtons, Unavailable, useUrlFilters, fmtNum, fmtDateTime, apiError,
 } from './ui'
 
@@ -41,10 +41,10 @@ function Structure({ entity }) {
   return (
     <div className="grid grid-cols-1 lg:grid-cols-2 gap-4">
       <div>
-        <Table minWidth={420}>
+        <Paged key={entity.name} items={entity.fields}>{rows => <Table minWidth={420}>
           <thead><tr>{['Campo', 'Tipo', 'Atributos'].map(h => <th key={h} style={TH}>{h}</th>)}</tr></thead>
           <tbody>
-            {entity.fields.map(f => (
+            {rows.map(f => (
               <tr key={f.name}>
                 <td style={{ ...TD, fontFamily: CIFRAS }}>{f.name}</td>
                 <td style={{ ...TD, color: C.arena }}>{f.type}{f.isList ? '[]' : ''}{f.isRequired ? '' : '?'}</td>
@@ -60,16 +60,16 @@ function Structure({ entity }) {
               </tr>
             ))}
           </tbody>
-        </Table>
+        </Table>}</Paged>
         <p style={{ fontSize: 11, color: C.piedra, margin: '8px 0 0' }}>Los campos sensibles (contraseñas, hashes, tokens y firmas) no se muestran ni se exportan.</p>
       </div>
       <Card title={`Relaciones (${entity.relations.length})`}>
-        {entity.relations.length ? entity.relations.map((r, i) => (
-          <div key={r.name} style={{ display: 'flex', justifyContent: 'space-between', gap: 8, padding: '8px 0', borderBottom: i === entity.relations.length - 1 ? 'none' : `1px solid ${C.linea}`, fontSize: 13 }}>
+        {entity.relations.length ? <Paged key={entity.name} items={entity.relations}>{rows => rows.map((r, i) => (
+          <div key={r.name} style={{ display: 'flex', justifyContent: 'space-between', gap: 8, padding: '8px 0', borderBottom: i === rows.length - 1 ? 'none' : `1px solid ${C.linea}`, fontSize: 13 }}>
             <span style={{ color: C.crema, fontFamily: CIFRAS }}>{r.name}</span>
             <span style={{ color: C.arena }}>{r.isList ? '1 → N' : 'N → 1'} {r.target}{r.fromFields.length ? ` (${r.fromFields.join(', ')})` : ''}</span>
           </div>
-        )) : <Unavailable>Sin relaciones.</Unavailable>}
+        ))}</Paged> : <Unavailable>Sin relaciones.</Unavailable>}
       </Card>
     </div>
   )
@@ -166,7 +166,7 @@ export default function AdminExplorer() {
   const params = { q: f.q, orgId: f.orgId, from: f.from, to: f.to, dateField: f.dateField, sort: f.sort, order: f.order, ...fieldFilters }
   const { data, isLoading, error, refetch, isFetching } = useQuery({
     queryKey: ['admin-explorer', f.entity, params, f.page],
-    queryFn: () => getExplorerRecords(f.entity, { ...params, page: f.page, pageSize: 25 }),
+    queryFn: () => getExplorerRecords(f.entity, { ...params, page: f.page, pageSize: 10 }),
     enabled: !!entity && f.view === 'data',
     placeholderData: keepPreviousData,
   })

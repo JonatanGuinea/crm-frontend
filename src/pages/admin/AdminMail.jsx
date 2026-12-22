@@ -1,6 +1,6 @@
 import { useQuery } from '@tanstack/react-query'
 import { getAdminMailUsage } from '../../api/admin'
-import { C, CIFRAS, TD, TH, PageHeader, Card, Kpi, Row, Table, Loading, ErrorBox, Unavailable, fmtNum, apiError } from './ui'
+import { C, CIFRAS, TD, TH, PageHeader, Card, Kpi, Row, Table, Paged, Loading, ErrorBox, Unavailable, fmtNum, apiError } from './ui'
 
 /* Registro de correos: cuántos se mandaron y cuántos quedan del cupo del proveedor.
    Con Migadu el número es conteo propio (cada envío del CRM suma uno). Con Resend se usa
@@ -89,10 +89,10 @@ export default function AdminMail() {
         <div>
           <p style={{ fontSize: 10.5, fontWeight: 600, textTransform: 'uppercase', letterSpacing: '0.1em', color: C.arena, margin: '0 0 8px' }}>Por mes</p>
           {data.months.length ? (
-            <Table minWidth={320}>
+            <Paged items={data.months.slice().reverse()} pageSize={6}>{rows => <Table minWidth={320}>
               <thead><tr>{['Mes', 'Enviados', 'Fallidos'].map(h => <th key={h} style={TH}>{h}</th>)}</tr></thead>
               <tbody>
-                {data.months.slice().reverse().map(m => (
+                {rows.map(m => (
                   <tr key={m.month}>
                     <td style={TD}>{fmtMonth(m.month)}</td>
                     <td style={{ ...TD, fontFamily: CIFRAS }}>{fmtNum(m.sent)}</td>
@@ -100,7 +100,7 @@ export default function AdminMail() {
                   </tr>
                 ))}
               </tbody>
-            </Table>
+            </Table>}</Paged>
           ) : <Unavailable>Todavía no hay meses registrados.</Unavailable>}
           <p style={{ fontSize: 11.5, color: C.piedra, margin: '10px 0 0', lineHeight: 1.5 }}>
             Al pasar el {data.alertLevels.join(' % y el ')} % de un límite se avisa por correo a los administradores del sistema (una vez por día o por mes).

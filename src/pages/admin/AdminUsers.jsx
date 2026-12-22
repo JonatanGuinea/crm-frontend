@@ -21,13 +21,14 @@ function OrgChips({ orgs }) {
   if (!orgs.length) return <span style={{ fontSize: 12, color: C.piedra }}>—</span>
   return (
     <div style={{ display: 'flex', flexWrap: 'wrap', gap: 4 }}>
-      {orgs.map(o => (
+      {orgs.slice(0, 3).map(o => (
         <Badge key={o.id}
           bg={o.status === 'active' ? 'rgba(242,237,227,0.07)' : 'rgba(226,182,99,0.1)'}
           color={o.status === 'active' ? C.arena : C.warn}
           title={o.orgStatus === 'suspended' ? 'Empresa suspendida' : undefined}
           label={`${o.name} · ${ROLE_LABEL[o.role] || o.role}${o.status !== 'active' ? ` (${MEMBERSHIP_STATUS[o.status]})` : ''}${o.orgStatus === 'suspended' ? ' ⏸' : ''}`} />
       ))}
+      {orgs.length > 3 && <Badge bg={C.s3} color={C.piedra} label={`+${orgs.length - 3}`} title={orgs.slice(3).map(o => o.name).join(', ')} />}
     </div>
   )
 }
@@ -37,7 +38,7 @@ export default function AdminUsers() {
   const params = { q: f.q, status: f.status, verified: f.verified, kind: f.kind, orgId: f.orgId, sort: f.sort, order: f.order }
   const { data, isLoading, error, refetch, isFetching } = useQuery({
     queryKey: ['admin-users', params, f.page],
-    queryFn: () => getAdminUsers({ ...params, page: f.page, pageSize: 25 }),
+    queryFn: () => getAdminUsers({ ...params, page: f.page, pageSize: 10 }),
     placeholderData: keepPreviousData,
   })
   // Lista de empresas para el filtro (nombre e id; hasta 100)

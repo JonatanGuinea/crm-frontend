@@ -1,5 +1,13 @@
 # CHANGELOG — crm-frontend
 
+## 2026-12-22 — Panel Sistema: listas con límite y paginación
+
+Solo frontend. `Paged` (en `admin/ui.jsx`) pagina las listas que llegan enteras; los botones aparecen solo si hay más de una página.
+
+- De a 10: tablas, índices, backups e historial, finanzas por empresa, equipo, membresías, accesos, acciones administrativas y estructura del explorador. De a 5 o 6: consultas lentas, últimos clientes, proyectos y presupuestos, correos por mes y últimas actividades.
+- Empresas, usuarios y registros del explorador pasan de 25 a 10 por página; auditoría, de 50 a 20.
+- Actividad histórica: «Ver menos» vuelve a las primeras 10. En Usuarios se ven hasta 3 empresas y «+N».
+
 ## 2026-12-22 — Falla el cobro del mes
 
 Requiere el backend del mismo día. Si Mercado Pago no puede cobrar la suscripción, el cartel y «Mi plan» muestran los días de gracia (o solo lectura) y «Pagar con otra tarjeta».

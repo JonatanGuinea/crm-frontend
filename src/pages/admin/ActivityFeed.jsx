@@ -154,9 +154,10 @@ export function ActivityFeed({ initial, organizationId, userId, showOrg, showUse
     <div>
       <ActivityList items={items} showOrg={showOrg} showUser={showUser} />
       {err && <p style={{ fontSize: 12, color: C.err, margin: '8px 0 0' }}>{err}</p>}
-      {next && (
-        <div style={{ marginTop: 10 }}>
-          <GhostBtn onClick={() => more.mutate()} disabled={more.isPending}>{more.isPending ? 'Cargando…' : 'Ver 10 más'}</GhostBtn>
+      {(next || extra.length > 0) && (
+        <div style={{ display: 'flex', gap: 6, marginTop: 10 }}>
+          {next && <GhostBtn onClick={() => more.mutate()} disabled={more.isPending}>{more.isPending ? 'Cargando…' : 'Ver 10 más'}</GhostBtn>}
+          {extra.length > 0 && <GhostBtn onClick={() => { setExtra([]); setNext(initial?.nextBefore || null) }} disabled={more.isPending}>Ver menos</GhostBtn>}
         </div>
       )}
     </div>

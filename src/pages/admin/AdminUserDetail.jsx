@@ -7,7 +7,7 @@ import { useToast } from '../../components/Toast'
 import { UserBadges } from './AdminUsers'
 import { ActivityFeed } from './ActivityFeed'
 import {
-  C, TD, TH, PageHeader, Card, Row, StyleBadge, Loading, ErrorBox, Table, ReasonModal, GhostBtn, Unavailable, RowLink,
+  C, TD, TH, PageHeader, Card, Row, StyleBadge, Loading, ErrorBox, Table, Paged, ReasonModal, GhostBtn, Unavailable, RowLink,
   ORG_STATUS_STYLE, ROLE_LABEL, MEMBERSHIP_STATUS, fmtDate, fmtDateTime, fmtAgo, fmtNum, apiError,
 } from './ui'
 
@@ -77,10 +77,10 @@ export default function AdminUserDetail() {
       <div style={{ marginBottom: 16 }}>
         <p style={{ fontSize: 10.5, fontWeight: 600, textTransform: 'uppercase', letterSpacing: '0.1em', color: C.arena, margin: '0 0 8px' }}>Membresías</p>
         {u.memberships.length ? (
-          <Table minWidth={560}>
+          <Paged items={u.memberships}>{rows => <Table minWidth={560}>
             <thead><tr>{['Empresa', 'Rol en la empresa', 'Estado', 'Desde', ''].map(h => <th key={h} style={TH}>{h}</th>)}</tr></thead>
             <tbody>
-              {u.memberships.map(m => (
+              {rows.map(m => (
                 <tr key={m.id}>
                   <td style={TD}>
                     <div style={{ display: 'flex', gap: 6, alignItems: 'center' }}>
@@ -95,22 +95,22 @@ export default function AdminUserDetail() {
                 </tr>
               ))}
             </tbody>
-          </Table>
+          </Table>}</Paged>
         ) : <Unavailable>No pertenece a ninguna empresa.</Unavailable>}
         <p style={{ fontSize: 11, color: C.piedra, margin: '8px 0 0' }}>Los roles dentro de cada empresa los gestionan sus dueños desde Equipo. Desde acá no se modifican, para respetar el aislamiento entre empresas.</p>
       </div>
 
       <div className="grid grid-cols-1 lg:grid-cols-2 gap-4">
         <Card title="Historial de accesos" action={<Link to={`/admin/audit?actorId=${u.id}&action=auth.`} style={{ fontSize: 11.5, color: C.arena }}>Ver en auditoría</Link>}>
-          {u.accesses.length ? u.accesses.map((a, i) => (
-            <div key={a.id} style={{ padding: '8px 0', borderBottom: i === u.accesses.length - 1 ? 'none' : `1px solid ${C.linea}` }}>
+          {u.accesses.length ? <Paged items={u.accesses}>{rows => rows.map((a, i) => (
+            <div key={a.id} style={{ padding: '8px 0', borderBottom: i === rows.length - 1 ? 'none' : `1px solid ${C.linea}` }}>
               <div style={{ display: 'flex', justifyContent: 'space-between', gap: 8 }}>
                 <span style={{ fontSize: 13, color: a.success ? C.crema : C.err }}>{ACCESS_LABEL[a.action] || a.action}{a.meta?.reason ? ` (${FAIL_REASON[a.meta.reason] || a.meta.reason})` : ''}</span>
                 <span style={{ fontSize: 12, color: C.arena, whiteSpace: 'nowrap' }}>{fmtDateTime(a.createdAt)}</span>
               </div>
               <p style={{ fontSize: 11, color: C.piedra, margin: '2px 0 0', overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>{a.ip || 'IP desconocida'} · {a.userAgent || '—'}</p>
             </div>
-          )) : <Unavailable>Sin accesos registrados (el registro empezó el 17/11/2026).</Unavailable>}
+          ))}</Paged> : <Unavailable>Sin accesos registrados (el registro empezó el 17/11/2026).</Unavailable>}
         </Card>
         <Card title="Actividad" action={<Link to={`/admin/audit?actorId=${u.id}`} style={{ fontSize: 11.5, color: C.arena }}>Auditoría del usuario</Link>}>
           <ActivityFeed key={u.id} initial={u.activity} userId={u.id} showUser={false} />

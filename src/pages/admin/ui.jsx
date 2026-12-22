@@ -270,6 +270,21 @@ export function Pager({ data, onPage }) {
   )
 }
 
+/* Lista que llega entera en la respuesta: se muestra por páginas. Los botones aparecen solo si no entra en una.
+   `children` recibe las filas visibles. Con `key` se vuelve a la página 1 al cambiar de filtro. */
+export function Paged({ items, pageSize = 10, children }) {
+  const [current, setPage] = useState(1)
+  const total = items.length
+  const pages = Math.max(1, Math.ceil(total / pageSize))
+  const page = Math.min(current, pages)
+  return (
+    <>
+      {children(items.slice((page - 1) * pageSize, page * pageSize))}
+      {pages > 1 && <Pager data={{ page, pages, total, pageSize }} onPage={setPage} />}
+    </>
+  )
+}
+
 /* ── exportación ───────────────────────────────────────────────────────── */
 export function ExportButtons({ dataset, params }) {
   const toast = useToast()
