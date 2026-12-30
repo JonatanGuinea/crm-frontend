@@ -30,6 +30,8 @@ function AccessText({ access: a }) {
   if (a.state === 'free') return <span style={{ color: C.piedra }}>Sin vencimiento</span>
   if (a.kind === 'subscription' && a.state === 'active') return <span style={{ color: C.ok }}>Suscripción activa · sin vencimiento</span>
   if (a.state === 'active') return <span style={{ color: C.ok }}>{a.kind === 'paid' ? 'Paga' : 'En prueba'} hasta el {fmtDay(a.endsAt)}</span>
+  if (a.state === 'pending') return <span style={{ color: C.arena }}>Todavía no cargó la tarjeta: sin acceso</span>
+  if (a.state === 'blocked') return <span style={{ color: C.err }}>Bloqueada desde el {fmtDay(new Date(a.readonlyUntil).getTime() + 86400000)}</span>
   if (a.state === 'readonly') return <span style={{ color: C.err }}>Solo lectura desde el {fmtDay(new Date(a.graceUntil).getTime() + 86400000)}</span>
   return <span style={{ color: C.warn }}>{a.graceUntil ? `En gracia hasta el ${fmtDay(a.graceUntil)}` : 'Vencida: la gracia empieza con el próximo aviso'}</span>
 }
@@ -77,7 +79,7 @@ function EditModal({ org, onClose }) {
               {[30, 60, 90].map(n => <GhostBtn key={n} onClick={() => set('trialEndsAt', argDayPlus(n))}>+{n} días</GhostBtn>)}
               {f.trialEndsAt && <GhostBtn danger onClick={() => set('trialEndsAt', '')}>Quitar</GhostBtn>}
             </div>
-            <p style={hint}>Los atajos cuentan desde hoy. Al vencer hay 7 días de gracia y después queda en solo lectura, salvo que active la suscripción de Mercado Pago.</p>
+            <p style={hint}>Los atajos cuentan desde hoy. Al vencer hay 5 días de gracia, 10 de solo lectura y después se bloquea el acceso, salvo que active la suscripción de Mercado Pago.</p>
           </div>
           <div className="grid grid-cols-1 sm:grid-cols-2" style={{ gap: 14 }}>
             <div>

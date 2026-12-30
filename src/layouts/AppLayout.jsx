@@ -6,6 +6,8 @@ import { useAuth } from '../context/AuthContext'
 import { useTheme } from '../context/ThemeContext'
 import { useToast } from '../components/Toast'
 import PlanBanner from '../components/PlanBanner'
+import PlanGate from '../components/PlanGate'
+import { NO_ACCESS, myAccessQuery, useMyAccess } from '../utils/useMyAccess'
 import GlobalSearch from '../components/GlobalSearch'
 import OrgSwitcher from '../components/OrgSwitcher'
 import InvitationsBanner from '../components/InvitationsBanner'
@@ -838,6 +840,8 @@ export default function AppLayout() {
     queryFn: () => getOrganizations().then(r => r.data.data)
   })
 
+  const { data: access } = useMyAccess()
+
   const needsOrg = orgs !== undefined && orgs.length === 0
 
   async function handleOrgCreated(newOrg) {
@@ -845,6 +849,7 @@ export default function AppLayout() {
       const switchRes = await switchOrganization(newOrg.id)
       switchOrg(switchRes.data.data.token)
       qc.clear()
+      await qc.fetchQuery(myAccessQuery).catch(() => {}) // para pasar directo a cargar la tarjeta
       navigate('/')
     } catch {
       await qc.invalidateQueries(['organizations'])
@@ -882,6 +887,10 @@ export default function AppLayout() {
       localStorage.setItem('sidebar', next ? 'collapsed' : 'expanded')
       return next
     })
+  }
+
+  if (access && NO_ACCESS.includes(access.state) && !user?.isSystemAdmin) {
+    return <PlanGate key={user?.org} access={access} multipleOrgs={orgs?.length > 1} />
   }
 
   const sidebarShared = {

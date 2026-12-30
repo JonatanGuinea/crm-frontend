@@ -29,6 +29,8 @@ export const ORG_STATUS_STYLE = {
 export const ACCESS_STYLE = {
   grace:    { label: 'Vencida · en gracia', bg: 'rgba(226,182,99,0.12)', color: C.warn },
   readonly: { label: 'Solo lectura',        bg: 'rgba(229,131,115,0.12)', color: C.err },
+  blocked:  { label: 'Bloqueada por falta de pago', bg: 'rgba(229,131,115,0.12)', color: C.err },
+  pending:  { label: 'Sin tarjeta cargada', bg: 'rgba(185,180,170,0.12)', color: C.arena },
 }
 export const ROLE_LABEL = { owner: 'Dueño', admin: 'Admin', member: 'Miembro' }
 export const MEMBERSHIP_STATUS = { active: 'activo', invited: 'invitado', disabled: 'deshabilitado' }

@@ -34,8 +34,8 @@ api.interceptors.response.use(
       return Promise.reject(err)
     }
 
-    // Empresa en solo lectura por plan vencido: el cartel (PlanBanner) se actualiza; el mensaje lo muestra cada pantalla
-    if (err.response?.status === 403 && err.response?.data?.code === 'PLAN_READONLY') {
+    // Empresa en solo lectura o sin acceso por el plan: se vuelve a pedir el estado (PlanBanner); el mensaje lo muestra cada pantalla
+    if (err.response?.status === 403 && ['PLAN_READONLY', 'PLAN_BLOCKED'].includes(err.response?.data?.code)) {
       window.dispatchEvent(new CustomEvent('plan-readonly'))
     }
 

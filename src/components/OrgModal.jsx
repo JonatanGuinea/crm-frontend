@@ -209,7 +209,7 @@ export function SetupOrgModal({ onCreated, onClose }) {
                 {onClose ? 'Nueva organización' : 'Agregá tu empresa'}
               </p>
               <p style={{ fontSize: 11, color: C.piedra, margin: 0, marginTop: 1 }}>
-                {onClose ? 'Completá los datos de la nueva organización.' : 'Para usar el CRM necesitás al menos una organización.'}
+                {onClose ? 'Completá los datos de la nueva organización.' : 'Paso 2 de 3 · Después cargás la tarjeta y empezás.'}
               </p>
             </div>
           </div>

@@ -1,7 +1,7 @@
 import { useEffect } from 'react'
 import { Link } from 'react-router-dom'
-import { useQuery, useQueryClient } from '@tanstack/react-query'
-import { getMyAccess } from '../api/organizations'
+import { useQueryClient } from '@tanstack/react-query'
+import { useMyAccess } from '../utils/useMyAccess'
 import { planContactHref } from '../utils/planContact'
 import { useActivatePlan } from '../utils/useActivatePlan'
 
@@ -15,6 +15,7 @@ const TONE = {
   warn: { color: C.warn, bg: 'rgba(226,182,99,0.12)' },
   err:  { color: C.err,  bg: 'rgba(229,131,115,0.12)' },
 }
+const fmtDay = d => new Date(d).toLocaleDateString('es-AR', { day: 'numeric', month: 'long', timeZone: 'UTC' })
 const days = n => `${n} día${n !== 1 ? 's' : ''}`
 
 function content(a) {
@@ -26,13 +27,13 @@ function content(a) {
     if (a.manages) {
       return a.state === 'grace'
         ? { tone: 'warn', title: 'No se pudo cobrar tu plan', text: a.graceDaysLeft === 0 ? 'Hoy es el último día para pagarlo sin pasar a solo lectura.' : `Te quedan ${days(a.graceDaysLeft)} para pagarlo.` }
-        : { tone: 'err', title: 'No se pudo cobrar tu plan: modo solo lectura', text: 'Podés ver tus datos, pero no crear ni modificar hasta que se haga el pago.' }
+        : { tone: 'err', title: 'No se pudo cobrar tu plan: modo solo lectura', text: `Podés ver tus datos, pero no crear ni modificar. Si no se paga, el ${fmtDay(a.readonlyUntil)} es el último día con acceso.` }
     }
   }
   if (a.state === 'readonly') {
     return a.manages
-      ? { tone: 'err', title: `${what} terminó: modo solo lectura`, text: `Podés ver tus datos, pero no crear ni modificar hasta ${verb} el plan.` }
-      : { tone: 'err', title: 'Modo solo lectura', text: 'Podés ver los datos, pero no crear ni modificar. Avisale al dueño de la empresa.' }
+      ? { tone: 'err', title: `${what} terminó: modo solo lectura`, text: `Podés ver tus datos, pero no crear ni modificar. El ${fmtDay(a.readonlyUntil)} es el último día con acceso si no se activa el pago.` }
+      : { tone: 'err', title: 'Modo solo lectura', text: `Podés ver los datos, pero no crear ni modificar, hasta el ${fmtDay(a.readonlyUntil)}. Avisale al dueño de la empresa.` }
   }
   if (!a.manages) return null
   if (a.state === 'grace') {
@@ -49,12 +50,7 @@ const cta = { display: 'inline-flex', alignItems: 'center', height: 30, padding:
 export default function PlanBanner() {
   const activate = useActivatePlan()
   const qc = useQueryClient()
-  const { data } = useQuery({
-    queryKey: ['my-access'],
-    queryFn: () => getMyAccess().then(r => r.data.data),
-    staleTime: 60_000,
-    refetchInterval: 10 * 60_000,
-  })
+  const { data } = useMyAccess()
 
   // Un guardado rechazado por solo lectura actualiza el cartel al instante
   useEffect(() => {

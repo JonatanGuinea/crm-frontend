@@ -4,6 +4,7 @@ import { createPortal } from 'react-dom'
 import { useSearchParams, Link } from 'react-router-dom'
 import { register as registerApi } from '../../api/auth'
 import { isValidPhoneNumber } from 'libphonenumber-js'
+import { OFFER, fmtArs } from '../../utils/planOffer'
 function ChevronSvg({ open }) {
   return <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={2} style={{ color: '#8C877E', transition: 'transform 0.15s', transform: open ? 'rotate(180deg)' : 'none' }}><path strokeLinecap="round" strokeLinejoin="round" d="M6 9l6 6 6-6"/></svg>
 }
@@ -275,7 +276,7 @@ export default function RegisterPage() {
           <p style={{ fontSize: 14.5, fontWeight: 600, color: C.crema, marginTop: 4 }}>{registeredEmail}</p>
         </div>
         <p style={{ fontSize: 13, color: C.piedra, lineHeight: 1.6 }}>
-          Hacé clic en el enlace del email para activar tu cuenta. Si no lo ves, revisá la carpeta de spam.
+          Hacé clic en el enlace del email para activar tu cuenta{inviteToken ? '' : ' y seguir con los datos de tu empresa'}. Si no lo ves, revisá la carpeta de spam.
         </p>
         <div style={{ height: 1, background: C.linea }} />
         <p style={{ fontSize: 14.5, color: C.piedra }}>
@@ -311,7 +312,14 @@ export default function RegisterPage() {
             </div>
           </div>
         ) : (
-          <p style={{ fontSize: 15, color: C.piedra, marginTop: 6 }}>Empezá gratis, sin tarjeta requerida.</p>
+          <>
+            <p style={{ fontSize: 15, color: C.arena, marginTop: 8, lineHeight: 1.5 }}>
+              {OFFER.trialDays} días gratis. Después, {fmtArs(OFFER.monthlyPrice)} por mes.
+            </p>
+            <p style={{ fontSize: 13, color: C.piedra, marginTop: 4, lineHeight: 1.5 }}>
+              Para empezar te pedimos una tarjeta en Mercado Pago. Si cancelás antes de los {OFFER.trialDays} días, no pagás nada.
+            </p>
+          </>
         )}
       </div>
 

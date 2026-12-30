@@ -78,7 +78,7 @@ function CancelModal({ access, onClose }) {
       <div role="dialog" aria-label="Cancelar suscripción" onClick={e => e.stopPropagation()} style={{ width: '100%', maxWidth: 420, background: C.s2, border: `1px solid ${C.linea}`, borderRadius: '0 16px 16px 0', padding: '20px 22px' }}>
         <p style={{ fontSize: 15, fontWeight: 600, color: C.crema, margin: 0 }}>¿Cancelar la suscripción?</p>
         <p style={{ fontSize: 13, color: C.arena, lineHeight: 1.55, margin: '8px 0 18px' }}>
-          Mercado Pago no te cobra más. {access.state === 'readonly' ? 'La empresa sigue en solo lectura.' : access.state === 'grace' ? `Tenés acceso completo hasta el ${fmtDay(access.graceUntil)} y después la empresa queda en solo lectura.` : <>{access.coveredUntil ? `Seguís con acceso completo hasta el ${fmtDay(access.coveredUntil)}.` : ''} Después tenés 7 días de gracia y la empresa queda en solo lectura.</>} No se borra nada y podés volver a activarla cuando quieras.
+          Mercado Pago no te cobra más. {access.state === 'readonly' ? `La empresa sigue en solo lectura hasta el ${fmtDay(access.readonlyUntil)} y después se bloquea el acceso.` : access.state === 'grace' ? `Tenés acceso completo hasta el ${fmtDay(access.graceUntil)} y después quedan 10 días de solo lectura.` : <>{access.coveredUntil ? `Seguís con acceso completo hasta el ${fmtDay(access.coveredUntil)}.` : ''} Después tenés 5 días de gracia, 10 de solo lectura y se bloquea el acceso.</>} No se borra nada y podés volver a activarla cuando quieras.
         </p>
         <div style={{ display: 'flex', justifyContent: 'flex-end', gap: 8 }}>
           <button type="button" onClick={onClose} style={{ ...ctaStyle, background: 'none', border: `1px solid ${C.linea}`, color: C.crema }}>Volver</button>
